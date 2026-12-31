@@ -1,22 +1,24 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>사주레이더 | 무료 사주팔자·오늘의 운세·궁합</title><meta name="description" content="생년월일시만 넣으면 사주팔자, 오늘의 운세, 궁합, 신년운세·연애·재물·직업·대운 심화 풀이까지 전부 무료로 확인하세요. 입력값은 브라우저 안에서만 계산합니다.">
+<title>사주레이더 | 무료 사주팔자·오늘의 운세·궁합</title><meta name="description" content="생년월일시만 넣으면 사주팔자, 오늘의 운세, 궁합, 이름 풀이, 신년운세·연애·재물·직업·대운 심화 풀이까지 전부 무료로 확인하세요. 입력값은 브라우저 안에서만 계산합니다.">
 <link rel="icon" href="favicon.svg"><link rel="manifest" href="manifest.json">
 <meta property="og:title" content="사주레이더 | 무료 사주팔자·오늘의 운세·궁합"><meta property="og:description" content="생년월일시만 넣으면 사주팔자, 오늘의 운세, 궁합, 신년운세·연애·재물·직업·대운 심화 풀이까지 전부 무료로 확인하세요. 입력값은 브라우저 안에서만 계산합니다.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://ondj2022-cell.github.io/saju-radar/">
-<link rel="stylesheet" href="assets/styles.css"><script src="config.js"></script></head>
+<meta property="og:type" content="website"><meta property="og:image" content="https://ondj2022-cell.github.io/saju-radar/assets/img/hero.svg"><meta property="og:url" content="https://ondj2022-cell.github.io/saju-radar/">
+<link rel="preload" as="image" href="assets/img/hero.svg"><link rel="stylesheet" href="assets/styles.css"><script src="config.js"></script></head>
 <body><nav class="tabbar" aria-label="레이더 사이트 이동"><a href="https://ondj2022-cell.github.io/price-radar/">가격레이더</a><a href="https://ondj2022-cell.github.io/grant-radar/">지원레이더</a><a href="https://ondj2022-cell.github.io/deuktem-note/">득템노트</a><a href="https://ondj2022-cell.github.io/cheongyak-radar/">청약레이더</a><a href="https://ondj2022-cell.github.io/loan-radar/">대출레이더</a><a href="https://ondj2022-cell.github.io/exam-radar/">시험레이더</a><a href="https://ondj2022-cell.github.io/festival-radar/">축제레이더</a><a href="https://ondj2022-cell.github.io/saju-radar/" class="active" aria-current="page">사주레이더</a><a href="https://ondj2022-cell.github.io/alba-radar/">알바레이더</a></nav>
-<header class="hero"><div><h1>🔮 사주레이더</h1>
-<p>생년월일시만 넣으면 사주팔자·오늘의 운세·궁합을 바로 확인하세요.</p>
-<p class="muted">가입 없이 무료 · 입력한 생년월일은 서버로 보내지 않고 이 브라우저 안에서만 계산합니다.</p>
-<p id="todayLine" class="today-line">오늘 일진을 계산 중…</p></div>
-<button id="themeBtn" type="button">🌙 다크모드</button></header>
+<header class="hero"><div class="hero-text"><h1>🔮 사주레이더</h1>
+<p>생년월일시만 넣으면 사주팔자·오늘의 운세·궁합·이름 풀이를 바로 확인하세요.</p>
+<p class="muted">가입 없이 무료 · 입력한 생년월일과 이름은 서버로 보내지 않고 이 브라우저 안에서만 계산합니다.</p>
+<p id="todayLine" class="today-line">오늘 일진을 계산 중…</p>
+<button id="themeBtn" type="button">🌙 다크모드</button></div>
+<img class="hero-art" src="assets/img/hero.svg" alt="달과 별, 오행 구슬이 떠 있는 사주 밤하늘 일러스트" width="1200" height="440" decoding="async"></header>
 <nav class="quicknav" aria-label="빠른 이동"><a href="#sajuCard">내 사주</a><a href="#todayCard">오늘 운세</a><a href="#compatCard">궁합</a><a href="#dreamCard">꿈해몽</a><a href="#sajuCard">심화 풀이</a><a href="#funCard">🎴 재미 뽑기</a><a href="#zodiacCard">🏆 띠별 순위</a></nav>
 <main>
-<section class="card" id="sajuCard"><h2>내 사주팔자 무료로 보기</h2>
-<p class="muted">양력 또는 음력 생년월일시를 입력하세요. 연주·월주는 입춘과 절기(태양 황경)를 기준으로 계산합니다. 가입·결제 없이 전부 무료입니다.</p>
+<section class="card" id="sajuCard"><h2 class="section-title"><img class="section-icon" src="assets/img/icon-pillars.svg" alt="" width="44" height="44" loading="lazy" decoding="async">내 사주팔자 무료로 보기</h2>
+<p class="muted">양력 또는 음력 생년월일시를 입력하세요. 연주·월주는 입춘과 절기(태양 황경)를 기준으로 계산합니다. 이름은 필수가 아니며, 넣으면 성명학 이름 풀이가 목차에 함께 열립니다. 가입·결제 없이 전부 무료입니다.</p>
 <div id="savedProfile"></div>
 <form id="sajuForm" class="form-grid">
+<label>이름 (선택 · 이름 풀이용) <input type="text" id="personName" placeholder="예: 홍길동" maxlength="12" autocomplete="name"></label>
 <label>달력 <select id="calendar"><option value="solar">양력</option><option value="lunar">음력</option></select></label>
 <label>생년월일 <input type="date" id="birthDate" required min="1900-01-01" max="2100-12-31"></label>
 <label class="check"><input type="checkbox" id="leapMonth" disabled> 윤달</label>
@@ -31,13 +33,13 @@
 <div class="adslot">광고 영역 (애드센스 승인 후 표시)</div>
 
 
-<section class="card" id="funCard"><h2>🎴 재미 뽑기</h2>
+<section class="card" id="funCard"><h2 class="section-title"><img class="section-icon" src="assets/img/icon-fun.svg" alt="" width="44" height="44" loading="lazy" decoding="async">재미 뽑기</h2>
 <p class="muted">하루 한 번 정해진 오늘의 행운 카드와 올해 키워드 카드예요. 마음에 안 들면 다시 뽑아도 돼요. 전부 무료, 잠금 없음.</p>
 <div class="fun-grid">
 <article class="fun-box">
-<h3>🍀 오늘의 행운 뽑기</h3>
+<h3 class="fun-title"><img class="fun-thumb" src="assets/img/card-lucky.svg" alt="" width="36" height="48" loading="lazy" decoding="async">오늘의 행운 뽑기</h3>
 <div class="flip-scene"><div class="flip-card" id="luckyFlip">
-<div class="flip-face flip-front"><span class="flip-emoji">🍀</span><b>오늘의 행운</b><span>카드를 눌러보세요</span></div>
+<div class="flip-face flip-front lucky-front" role="img" aria-label="오늘의 행운 카드 뒷면, 카드를 눌러보세요"></div>
 <div class="flip-face flip-back" id="luckyBack"></div>
 </div></div>
 <p class="action-row"><button class="btn primary" type="button" id="luckyBtn">행운 카드 뽑기</button>
@@ -45,9 +47,9 @@
 <p class="muted small" id="luckyNote">오늘 날짜 기준으로 정해진 카드가 나와요.</p>
 </article>
 <article class="fun-box">
-<h3>🎍 올해 키워드 뽑기</h3>
+<h3 class="fun-title"><img class="fun-thumb" src="assets/img/card-year.svg" alt="" width="36" height="48" loading="lazy" decoding="async">올해 키워드 뽑기</h3>
 <div class="flip-scene"><div class="flip-card" id="yearFlip">
-<div class="flip-face flip-front year-front"><span class="flip-emoji">🎍</span><b>올해 키워드</b><span>카드를 눌러보세요</span></div>
+<div class="flip-face flip-front year-front" role="img" aria-label="올해 키워드 카드 뒷면, 카드를 눌러보세요"></div>
 <div class="flip-face flip-back" id="yearBack"></div>
 </div></div>
 <p class="action-row"><button class="btn primary" type="button" id="yearBtn">키워드 카드 뽑기</button>
@@ -58,11 +60,11 @@
 <div id="characterPreview"></div>
 </section>
 
-<section class="card" id="todayCard"><h2>오늘의 운세</h2><div id="todayFortune"></div></section>
+<section class="card" id="todayCard"><h2 class="section-title"><img class="section-icon" src="assets/img/icon-today.svg" alt="" width="44" height="44" loading="lazy" decoding="async">오늘의 운세</h2><div id="todayFortune"></div></section>
 
-<section class="card" id="zodiacCard"><h2>🏆 오늘 띠별 운세 순위</h2><p class="muted">오늘 일진 지지와 각 띠의 합·충 관계를 기준으로 점수를 매겨 1위부터 정렬했어요. 매일 일진이 바뀌면 순위도 새로워집니다.</p><div id="zodiacGrid"></div></section>
+<section class="card" id="zodiacCard"><h2 class="section-title"><img class="section-icon" src="assets/img/icon-zodiac.svg" alt="" width="44" height="44" loading="lazy" decoding="async">오늘 띠별 운세 순위</h2><p class="muted">오늘 일진 지지와 각 띠의 합·충 관계를 기준으로 점수를 매겨 1위부터 정렬했어요. 매일 일진이 바뀌면 순위도 새로워집니다.</p><div id="zodiacGrid"></div></section>
 
-<section class="card" id="compatCard"><h2>궁합 보기</h2>
+<section class="card" id="compatCard"><h2 class="section-title"><img class="section-icon" src="assets/img/icon-compat.svg" alt="" width="44" height="44" loading="lazy" decoding="async">궁합 보기</h2>
 <p class="muted">두 사람의 양력 생년월일을 넣으면 일간 오행과 일지 관계를 중심으로 궁합을 계산합니다. (음력 생일은 위 사주 입력에서 양력으로 변환된 날짜를 확인해 넣어주세요.)</p>
 <form id="compatForm" class="form-grid">
 <label>첫 번째 사람 <input type="date" id="compatA" required min="1900-01-01" max="2100-12-31"></label>
@@ -70,18 +72,18 @@
 <button class="btn primary" type="submit">궁합 보기</button></form>
 <div id="compatResult" aria-live="polite"></div></section>
 
-<section class="card" id="dreamCard"><h2>꿈해몽 검색</h2>
+<section class="card" id="dreamCard"><h2 class="section-title"><img class="section-icon" src="assets/img/icon-dream.svg" alt="" width="44" height="44" loading="lazy" decoding="async">꿈해몽 검색</h2>
 <p class="muted">자주 찾는 꿈 키워드를 눌러보거나 직접 검색하세요.</p>
 <input id="dreamQ" type="search" placeholder="예: 돼지, 이빨, 물, 뱀" aria-label="꿈 키워드 검색">
 <div id="dreamChips" class="chips"></div><div id="dreamResult" aria-live="polite"></div></section>
 
-<section class="card" id="deepCard"><h2>심화 풀이 · 전부 무료</h2>
-<p class="muted">생년월일시를 입력하면 결과 화면에 성격·연애운·재물운·직업운·건강운·신년운세·월별 흐름·대운·궁합 목차가 크게 나옵니다. 처음에는 전부 접혀 제목만 보이고, 제목마다 있는 <b>요약</b> 버튼을 누르면 짧게, <b>심화풀이</b> 버튼을 누르면 자세히 펼쳐집니다. 잠금과 결제 없이 전부 무료이며, 입력값은 서버로 보내지 않고 브라우저 안에서만 계산합니다.</p>
+<section class="card" id="deepCard"><h2 class="section-title"><img class="section-icon" src="assets/img/icon-newyear.svg" alt="" width="44" height="44" loading="lazy" decoding="async">심화 풀이 · 전부 무료</h2>
+<p class="muted">생년월일시를 입력하면 결과 화면에 성격·연애운·재물운·직업운·건강운·신년운세·월별 흐름·대운·이름 풀이·궁합 목차가 크게 나옵니다. 처음에는 전부 접혀 제목만 보이고, 제목마다 있는 <b>요약</b> 버튼을 누르면 짧게, <b>심화풀이</b> 버튼을 누르면 자세히 펼쳐집니다. 잠금과 결제 없이 전부 무료이며, 입력값은 서버로 보내지 않고 브라우저 안에서만 계산합니다.</p>
 <div id="deepResult" aria-live="polite">
 <div class="grid">
-<article class="mini"><h3>성격·연애·재물</h3><p>일간과 십신 구성으로 성격·기질을 읽고, 도화·배우자궁·재성 흐름으로 연애와 돈을 풀어드립니다.</p></article>
-<article class="mini"><h3>직업·건강·신년운세</h3><p>맞는 직업군, 오행 균형으로 보는 생활 리듬, 올해 세운과 분야별 흐름을 보여드립니다.</p></article>
-<article class="mini"><h3>월별 흐름·대운·궁합</h3><p>절기 기준 12개월 흐름, 10년 단위 대운 해석, 궁합 읽는 법까지 목차별로 펼쳐 볼 수 있습니다.</p></article>
+<article class="mini"><img class="mini-icon" src="assets/img/icon-personality.svg" alt="" width="52" height="52" loading="lazy" decoding="async"><h3>성격·연애·재물</h3><p>일간과 십신 구성으로 성격·기질을 읽고, 도화·배우자궁·재성 흐름으로 연애와 돈을 풀어드립니다.</p></article>
+<article class="mini"><img class="mini-icon" src="assets/img/icon-work.svg" alt="" width="52" height="52" loading="lazy" decoding="async"><h3>직업·건강·신년운세</h3><p>맞는 직업군, 오행 균형으로 보는 생활 리듬, 올해 세운과 분야별 흐름을 보여드립니다.</p></article>
+<article class="mini"><img class="mini-icon" src="assets/img/icon-daeun.svg" alt="" width="52" height="52" loading="lazy" decoding="async"><h3>월별 흐름·대운·궁합·이름 풀이</h3><p>절기 기준 12개월 흐름, 10년 단위 대운 해석, 궁합 읽는 법까지 목차별로 펼쳐 볼 수 있습니다.</p></article>
 </div>
 <p style="margin-top:14px"><a class="btn primary" href="#sajuCard">생년월일 입력하고 심화 풀이 보기</a></p>
 <p class="muted small">아직 사주를 입력하지 않아 안내만 보여드리고 있습니다. 입력하면 위 결과 화면에 목차가 생기고, 제목마다 요약/심화풀이 버튼으로 골라 볼 수 있습니다.</p>
@@ -91,14 +93,15 @@
 <a class="btn" target="_blank" rel="noopener sponsored" href="https://www.coupang.com/np/search?q=%ED%96%89%EC%9A%B4+%EC%86%8C%ED%92%88&lptag=AF9746612">쿠팡에서 보기</a>
 <p class="muted small">이 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></aside>
 
-<section class="card"><h2>자주 묻는 질문</h2>
+<section class="card"><h2 class="section-title"><img class="section-icon" src="assets/img/icon-faq.svg" alt="" width="44" height="44" loading="lazy" decoding="async">자주 묻는 질문</h2>
 <details><summary>사주팔자는 어떻게 계산하나요?</summary><p>연주는 입춘, 월주는 24절기 중 절입 시각(태양 황경)을 기준으로 정하고, 일주는 60갑자 순환, 시주는 태어난 시간의 2시간 구간으로 계산합니다. 진태양시(지역 경도) 보정은 적용하지 않으며, 밤 11시 이후 출생은 다음 날 일주로 계산합니다.</p></details>
-<details><summary>생년월일이 서버에 저장되나요?</summary><p>아니요. 모든 계산은 이 브라우저 안에서만 이루어지고 서버로 전송하지 않습니다. ‘이 기기에 내 사주 저장’을 직접 누른 경우에만 이 기기 브라우저 안에 저장되며, 언제든 삭제할 수 있습니다.</p></details>
+<details><summary>생년월일과 이름이 서버에 저장되나요?</summary><p>아니요. 모든 계산은 이 브라우저 안에서만 이루어지고 서버로 전송하지 않습니다. ‘이 기기에 내 사주 저장’을 직접 누른 경우에만 이 기기 브라우저 안에 저장되며, 언제든 삭제할 수 있습니다.</p></details>
+<details><summary>이름은 원래 사주에 들어가나요?</summary><p>아니요. 사주팔자는 태어난 연·월·일·시로 정해지고 이름은 그 안에 들어가지 않습니다. 이름을 보는 분야는 성명학으로 따로 있어요. 이 사이트에서는 이름을 선택 입력하면 한글 초성의 발음오행과 자모 획수로 보는 간이 이름 풀이를 목차에서 무료로 보여드립니다. 이름은 서버로 보내지 않고 브라우저 안에서만 처리합니다.</p></details>
 <details><summary>음력 생일도 입력할 수 있나요?</summary><p>네. 달력을 ‘음력’으로 바꾸고 윤달이면 윤달을 체크하세요. 한국 음력(단기력) 기준으로 양력으로 바꿔 계산하고, 변환된 양력 날짜를 결과에 함께 보여드립니다.</p></details>
 <details><summary>태어난 시간을 모르면 어떻게 하나요?</summary><p>‘태어난 시간 모름’을 체크하면 시주를 빼고 연·월·일 세 기둥으로 풀이합니다.</p></details>
 <details><summary>재미 뽑기와 띠별 순위는 어떻게 정해지나요?</summary><p>오늘의 행운 카드는 날짜 기준, 올해 키워드는 연도와 (사주를 입력한 경우) 내 일간 기준으로 정해집니다. 다시 뽑기는 재미용 랜덤입니다. 띠별 순위는 오늘 일진 지지와 각 띠의 합·충 관계로 점수를 매겨 정렬합니다.</p></details>
 <details><summary>운세를 믿어도 되나요?</summary><p>운세는 전통 명리 이론을 바탕으로 한 참고용 콘텐츠입니다. 건강·투자·진로 같은 중요한 결정은 현실의 정보와 전문가 상담을 근거로 판단하세요.</p></details>
-<details><summary>심화 풀이도 무료인가요?</summary><p>네. 성격·연애·재물·직업·건강·신년운세·월별 흐름·대운·궁합까지 전부 무료이며 잠금이나 결제가 없습니다. 생년월일시를 입력하면 결과 목차가 나오고, 처음에는 접혀 있다가 제목마다 요약/심화풀이 버튼을 누르면 펼쳐집니다.</p></details>
+<details><summary>심화 풀이도 무료인가요?</summary><p>네. 성격·연애·재물·직업·건강·신년운세·월별 흐름·대운·이름 풀이·궁합까지 전부 무료이며 잠금이나 결제가 없습니다. 생년월일시를 입력하면 결과 목차가 나오고, 처음에는 접혀 있다가 제목마다 요약/심화풀이 버튼을 누르면 펼쳐집니다.</p></details>
 </section>
 </main>
 <footer><p><a href="about.html">소개</a> · <a href="contact.html">문의</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="terms.html">이용약관</a></p>
