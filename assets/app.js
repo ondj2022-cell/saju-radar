@@ -221,6 +221,156 @@ function periodFortune(saju){
          month:one("이번 달 운세",cur.month,"month"+now.getFullYear()+"-"+(now.getMonth()+1))};
 }
 
+/* ---------- 심화 풀이 (전부 무료, 브라우저 안에서만 계산) ---------- */
+const GOD_GROUP={비견:"비겁",겁재:"비겁",식신:"식상",상관:"식상",편재:"재성",정재:"재성",편관:"관성",정관:"관성",편인:"인성",정인:"인성"};
+const GOD_INFO={
+ 비견:{theme:"자립과 동료",summary:"내 기준을 세우고 비슷한 사람들과 힘을 합치는 기운이 강해집니다.",good:"독립적인 결정, 동료와의 협업, 체력 관리에 힘이 붙습니다.",caution:"고집이 세지거나 경쟁심 때문에 지출이 늘 수 있으니 비교 소비를 조심하세요."},
+ 겁재:{theme:"경쟁과 승부",summary:"승부욕과 추진력이 커지지만 돈과 관계에서 부딪힘이 생기기 쉬운 기운입니다.",good:"과감한 도전과 협상에서는 밀리지 않는 힘이 됩니다.",caution:"동업·보증·공동 지출은 조건을 문서로 남기고, 충동적인 베팅은 피하세요."},
+ 식신:{theme:"표현과 여유",summary:"먹고 즐기고 표현하는 기운이 살아나 생활의 만족도가 오르기 쉬운 흐름입니다.",good:"콘텐츠·요리·취미처럼 결과물이 눈에 보이는 일에서 성과가 나옵니다.",caution:"편안함에 젖어 마감이 밀릴 수 있으니 작은 루틴을 유지하세요."},
+ 상관:{theme:"재능과 변화",summary:"기존 틀을 깨고 내 방식을 드러내고 싶은 욕구가 강해지는 기운입니다.",good:"기획·발표·창작처럼 개성이 무기인 자리에서 돋보입니다.",caution:"말이 앞서 구설이 생길 수 있으니 중요한 말은 한 번 적어 보고 전하세요."},
+ 편재:{theme:"기회와 확장",summary:"돈의 흐름이 커지고 새로운 수입 기회가 눈에 들어오기 쉬운 기운입니다.",good:"부업·거래·투자 공부처럼 판을 넓히는 시도가 어울립니다.",caution:"들어오는 만큼 나가기도 쉬우니 수익의 일부는 먼저 떼어 두세요."},
+ 정재:{theme:"안정과 축적",summary:"꾸준히 모으고 지키는 힘이 강해져 살림과 자산이 정돈되는 흐름입니다.",good:"저축·계약·장기 계획처럼 차곡차곡 쌓는 일에 유리합니다.",caution:"아끼는 데만 집중하면 필요한 투자와 즐거움을 놓칠 수 있습니다."},
+ 편관:{theme:"책임과 압박",summary:"책임이 무거워지고 평가받는 자리가 늘어나는, 단련의 기운입니다.",good:"어려운 과제를 맡으면 실력과 신뢰가 함께 오릅니다.",caution:"과로와 스트레스 관리가 핵심입니다. 무리한 일정은 미리 조정하세요."},
+ 정관:{theme:"신뢰와 자리",summary:"규칙과 약속을 지키는 모습이 인정받아 자리가 안정되는 흐름입니다.",good:"승진·합격·계약처럼 공식적인 인정과 인연이 따르기 쉽습니다.",caution:"체면 때문에 속마음을 숨기면 피로가 쌓이니 쉴 곳을 마련하세요."},
+ 편인:{theme:"탐구와 전환",summary:"남다른 관점으로 파고드는 힘이 강해져 방향 전환의 실마리가 보이는 기운입니다.",good:"자격·기술·전문 분야 공부에서 깊이가 생깁니다.",caution:"생각이 많아 실행이 늦어질 수 있으니 마감일을 먼저 정하세요."},
+ 정인:{theme:"배움과 귀인",summary:"배우고 도움받는 기운이 강해져 문서·자격·어른의 조언이 힘이 됩니다.",good:"공부·시험·멘토와의 만남에서 좋은 결과가 기대됩니다.",caution:"의존이 길어지면 결정이 늦어지니 마지막 선택은 스스로 하세요."}};
+const GROUP_INFO={
+ 비겁:{label:"비겁(비견·겁재)",trait:"자립심과 추진력",jobs:"프리랜서, 창업, 영업, 스포츠·체력 기반 직종처럼 내 힘으로 판을 여는 일"},
+ 식상:{label:"식상(식신·상관)",trait:"표현력과 아이디어",jobs:"콘텐츠 제작, 디자인, 요리·서비스, 강연·교육처럼 표현이 결과물이 되는 일"},
+ 재성:{label:"재성(편재·정재)",trait:"현실 감각과 관리 능력",jobs:"유통·판매, 재무·회계, 부동산, 운영 관리처럼 돈과 자원의 흐름을 다루는 일"},
+ 관성:{label:"관성(편관·정관)",trait:"책임감과 조직 적응력",jobs:"공직·대기업, 법무·행정, 의료·안전 분야처럼 규칙과 신뢰가 중요한 일"},
+ 인성:{label:"인성(편인·정인)",trait:"학습력과 분석력",jobs:"연구, 교육, 자격 전문직, 기획·전략처럼 지식이 자산이 되는 일"}};
+function clampScore(v){return Math.max(40,Math.min(96,Math.round(v)));}
+function tenGodCounts(saju){
+  const counts={비겁:0,식상:0,재성:0,관성:0,인성:0}; const detail={};
+  [saju.year,saju.month,saju.time].filter(Boolean).forEach(p=>{
+    const g=tenGod(saju.day.stem,p.stem); counts[GOD_GROUP[g]]++; detail[g]=(detail[g]||0)+1;});
+  [saju.year,saju.month,saju.day,saju.time].filter(Boolean).forEach(p=>{
+    const g=tenGod(saju.day.stem,BRANCH_MAIN_STEM[p.branch]); counts[GOD_GROUP[g]]++; detail[g]=(detail[g]||0)+1;});
+  return{counts,detail};
+}
+function yearPillarOf(effYear){const idx=(((effYear-1984)%60)+60)%60;return pillar(idx%10,idx%12);}
+function monthPillarsOf(effYear){
+  const yp=yearPillarOf(effYear); const start=((yp.stem%5)*2+2)%10;
+  const terms=["입춘","경칩","청명","입하","망종","소서","입추","백로","한로","입동","대설","소한"];
+  const approx=["2월 초","3월 초","4월 초","5월 초","6월 초","7월 초","8월 초","9월 초","10월 초","11월 초","12월 초","1월 초"];
+  return terms.map((t,i)=>{const branch=(2+i)%12;return{order:i,term:t,approx:approx[i],pillar:pillar((start+i)%10,branch)};});
+}
+function effectiveYearOf(date){
+  const p=calcSaju(date.getFullYear(),date.getMonth()+1,date.getDate(),12);
+  // calcSaju 연주에서 역산: 갑자=1984 기준, 현재 날짜와 가장 가까운 해당 연도
+  let y=date.getFullYear();
+  if(yearPillarOf(y).name!==p.year.name) y-=1;
+  return y;
+}
+const DOHWA_OF={8:9,0:9,4:9,2:3,6:3,10:3,5:6,9:6,1:6,11:0,3:0,7:0}; // 신자진→유 인오술→묘 사유축→오 해묘미→자
+function dohwaInfo(saju){
+  const targets=new Set([DOHWA_OF[saju.year.branch],DOHWA_OF[saju.day.branch]]);
+  const where=[["연지",saju.year],["월지",saju.month],["일지",saju.day],["시지",saju.time]].filter(([,p])=>p&&targets.has(p.branch)).map(([l])=>l);
+  return{targets:[...targets],where,has:where.length>0};
+}
+function timingYears(saju,fromYear,span,predicate){
+  const out=[];
+  for(let y=fromYear;y<fromYear+span;y++){
+    const p=yearPillarOf(y);
+    const stemGod=tenGod(saju.day.stem,p.stem);
+    const branchGod=tenGod(saju.day.stem,BRANCH_MAIN_STEM[p.branch]);
+    const rel=branchRelation(p.branch,saju.day.branch);
+    const hit=predicate({year:y,pillar:p,stemGod,branchGod,rel});
+    if(hit) out.push({year:y,pillar:p,stemGod,branchGod,rel:rel.label,reason:hit});
+  }
+  return out;
+}
+function deepFortune(saju,birth,gender,now){
+  now=now||new Date();
+  const effYear=effectiveYearOf(now);
+  const saeun=yearPillarOf(effYear);
+  const saeunGod=tenGod(saju.day.stem,saeun.stem);
+  const saeunBranchGod=tenGod(saju.day.stem,BRANCH_MAIN_STEM[saeun.branch]);
+  const {counts,detail}=tenGodCounts(saju);
+  const elements=elementCounts(saju);
+  const weakEl=elements.indexOf(Math.min(...elements));
+  const strongEl=elements.indexOf(Math.max(...elements));
+  const godBase={비견:68,겁재:60,식신:84,상관:70,편재:82,정재:80,편관:62,정관:78,편인:72,정인:82};
+  const months=monthPillarsOf(effYear).map(mp=>{
+    const god=tenGod(saju.day.stem,mp.pillar.stem);
+    const rel=branchRelation(mp.pillar.branch,saju.day.branch);
+    let score=godBase[god]+rel.score;
+    if(BRANCH_ELEMENT[mp.pillar.branch]===weakEl) score+=5;
+    if(BRANCH_ELEMENT[mp.pillar.branch]===strongEl) score-=3;
+    const info=GOD_INFO[god];
+    return{term:mp.term,approx:mp.approx,pillar:mp.pillar,god,rel:rel.label,score:clampScore(score),
+      theme:info.theme,text:info.summary+" "+(rel.score>=12?"내 일지와 합이 되어 사람과의 흐름이 부드럽게 이어지는 달입니다.":rel.score<0?"내 일지와 부딪히는 달이라 일정과 감정에 여유를 두는 편이 좋습니다.":"큰 충돌 없이 내 페이스를 지키기 좋은 달입니다."),
+      focus:info.good,caution:info.caution};
+  });
+  const bestMonth=months.reduce((a,b)=>b.score>a.score?b:a,months[0]);
+  const lowMonth=months.reduce((a,b)=>b.score<a.score?b:a,months[0]);
+  const groupScore=g=>counts[g];
+  const fieldDefs=[
+   {key:"love",label:"연애",base:62+groupScore("재성")*3+groupScore("관성")*3+(dohwaInfo(saju).has?6:0),
+    text:()=>`올해 세운은 ${saeun.name}년으로, 내 일간 기준 ${saeunGod}의 기운이 들어옵니다. ${GOD_INFO[saeunGod].summary} 관계에서는 ${branchRelation(saeun.branch,saju.day.branch).score>=12?"올해 지지가 내 배우자궁(일지)과 합을 이루어 마음이 오가기 쉬운 해입니다.":branchRelation(saeun.branch,saju.day.branch).score<0?"올해 지지가 배우자궁과 부딪혀 서운함이 쌓이기 쉬우니, 작은 약속부터 지키는 태도가 중요합니다.":"큰 기복 없이 서로의 일상을 나누며 정이 깊어지기 좋은 해입니다."}`,
+    tips:["먼저 안부를 건네는 작은 행동이 흐름을 엽니다.","상대의 속도를 존중하고 결론을 서두르지 마세요."]},
+   {key:"money",label:"재물",base:60+groupScore("재성")*4+groupScore("식상")*2-groupScore("비겁")*2+(GOD_GROUP[saeunGod]==="재성"?10:0),
+    text:()=>`사주 안 재성은 ${counts.재성}개, 재물을 만들어내는 식상은 ${counts.식상}개로 잡힙니다. ${counts.재성>=2?"돈을 다루는 감각이 타고난 편이라 기회 포착이 빠릅니다.":counts.재성===1?"돈의 통로가 분명한 편이라 한 가지 수입원을 깊게 파는 전략이 맞습니다.":"재성이 약한 편이라 수입보다 지출 구조를 먼저 잡는 것이 재물을 키우는 길입니다."} 올해는 ${GOD_INFO[saeunGod].theme}의 흐름이니 ${GOD_INFO[saeunGod].caution}`,
+    tips:["수입이 생기면 일부를 먼저 떼어 저축으로 분리하세요.","큰 계약과 투자는 조건을 문서로 확인한 뒤 결정하세요."]},
+   {key:"work",label:"직업",base:60+groupScore("관성")*4+groupScore("인성")*3+(GOD_GROUP[saeunGod]==="관성"?10:GOD_GROUP[saeunGod]==="인성"?7:0),
+    text:()=>`관성은 ${counts.관성}개, 인성은 ${counts.인성}개입니다. ${counts.관성>=2?"조직 안에서 책임을 맡을수록 인정받는 구조입니다.":counts.인성>=2?"배우고 자격을 갖추는 만큼 자리가 넓어지는 구조입니다.":"틀에 갇히기보다 내 재능을 드러내는 자리에서 성과가 나기 쉬운 구조입니다."} 올해 세운 ${saeunGod}의 기운은 ${GOD_INFO[saeunGod].good}`,
+    tips:["올해 맡은 일은 기록으로 남겨 평가 자료로 쓰세요.","배움에 투자한 시간은 내년 자리로 이어집니다."]},
+   {key:"health",label:"건강",base:66+(elements[weakEl]===0?-4:3)+(GOD_GROUP[saeunGod]==="관성"?-5:4),
+    text:()=>`오행 중 ${ELEMENTS[weakEl]}(${ELEMENT_HANJA[weakEl]}) 기운이 상대적으로 적고 ${ELEMENTS[strongEl]} 기운이 많습니다. 부족한 기운과 연결된 생활 습관을 챙기면 균형이 좋아진다고 봅니다. 올해는 ${GOD_INFO[saeunGod].theme}의 해라 ${GOD_GROUP[saeunGod]==="관성"?"책임이 늘어 피로가 쌓이기 쉬우니 수면 시간을 먼저 확보하세요.":"활동량을 조금씩 늘리면 컨디션 흐름이 좋아지기 쉽습니다."} 몸에 이상이 느껴지면 운세보다 진료를 먼저 받으세요.`,
+    tips:["수면과 식사 시간을 일정하게 유지하세요.","무리한 일정이 이어지면 휴식을 일정에 먼저 넣으세요."]}];
+  const fields=fieldDefs.map(f=>({key:f.key,label:f.label,score:clampScore(f.base+(godBase[saeunGod]-70)/2),text:f.text(),tips:f.tips}));
+  // 연애 심화
+  const dh=dohwaInfo(saju);
+  const spouseGod=tenGod(saju.day.stem,BRANCH_MAIN_STEM[saju.day.branch]);
+  const spouseText={비겁:"배우자궁에 비겁이 앉아 친구처럼 편한 상대, 혹은 나와 닮은 사람에게 끌리기 쉽습니다. 자존심 대결만 피하면 오래 가는 조합입니다.",
+    식상:"배우자궁에 식상이 앉아 표현이 풍부하고 함께 놀 때 즐거운 상대와 인연이 닿기 쉽습니다. 말로 마음을 자주 전할수록 관계가 단단해집니다.",
+    재성:"배우자궁에 재성이 앉아 현실적이고 살림 감각이 있는 상대에게 끌리기 쉽습니다. 돈과 생활 방식을 솔직하게 나누는 것이 관계의 열쇠입니다.",
+    관성:"배우자궁에 관성이 앉아 책임감 있고 반듯한 상대에게 끌리기 쉽습니다. 서로의 규칙과 약속을 존중할 때 안정감이 커집니다.",
+    인성:"배우자궁에 인성이 앉아 따뜻하게 챙겨주는 상대, 배울 점이 있는 사람과 인연이 닿기 쉽습니다. 받기만 하지 않고 표현으로 돌려주는 균형이 중요합니다."}[GOD_GROUP[spouseGod]];
+  const loveGroups=gender==="male"?["재성"]:gender==="female"?["관성"]:["재성","관성"];
+  const loveTiming=timingYears(saju,effYear,5,t=>{
+    if(loveGroups.includes(GOD_GROUP[t.stemGod])) return `세운 천간이 ${t.stemGod}이라 인연의 기운이 앞에 서는 해입니다.`;
+    if(t.rel.score>=12) return "세운 지지가 배우자궁과 합을 이루어 관계가 가까워지기 쉬운 해입니다.";
+    if(dh.targets.includes(t.pillar.branch)) return "도화의 지지가 들어오는 해라 이성에게 눈에 띄기 쉬운 흐름입니다.";
+    return null;}).slice(0,3);
+  const saeunRel=branchRelation(saeun.branch,saju.day.branch);
+  const reunionScore=clampScore(58+(saeunRel.score>=12?16:saeunRel.score<0?-8:4)+(dh.has?6:0)+(counts.식상>=2?5:0));
+  const reunion={score:reunionScore,
+    text:`올해 세운 지지와 배우자궁의 관계는 ${saeunRel.label}입니다. ${saeunRel.score>=12?"연락의 문이 비교적 열려 있는 흐름이라, 가벼운 안부로 시작하면 대화가 이어질 수 있습니다.":saeunRel.score<0?"지금은 감정이 부딪히기 쉬운 흐름이라, 서두른 연락보다 시간을 두고 마음을 정리한 뒤 접근하는 편이 낫습니다.":"흐름이 크게 막히지도 열리지도 않은 상태라, 연락의 내용과 타이밍이 결과를 좌우합니다."} ${dh.has?"사주에 도화가 있어 상대의 기억에 남는 매력이 있는 편입니다.":""} 다만 재회는 운세만으로 정해지지 않습니다. 상대의 현재 상황과 의사를 존중하고, 같은 이유로 헤어지지 않을 변화가 준비됐을 때 연락하는 것이 가장 중요합니다.`};
+  // 재물 심화
+  const moneyTiming=timingYears(saju,effYear,6,t=>{
+    if(GOD_GROUP[t.stemGod]==="재성") return `세운이 ${t.stemGod}이라 수입 기회가 커지는 해입니다.`;
+    if(t.stemGod==="식신") return "식신이 들어와 내 재능이 수입으로 이어지기 쉬운 해입니다.";
+    if(GOD_GROUP[t.branchGod]==="재성") return `세운 지지 속 재성이 움직여 돈의 흐름이 활발해지는 해입니다.`;
+    return null;}).slice(0,3);
+  const moneyDeep={counts:{재성:counts.재성,식상:counts.식상,비겁:counts.비겁},
+    text:`재성 ${counts.재성}개 · 식상 ${counts.식상}개 · 비겁 ${counts.비겁}개로 봅니다. ${counts.식상>=2&&counts.재성>=1?"식상이 재성을 생해주는 구조라, 내 기술과 표현이 곧 수입으로 연결되기 쉽습니다.":counts.재성>=2?"재성이 강해 돈의 흐름을 읽는 감각이 좋지만, 그만큼 지출 통로도 많으니 자동 저축으로 먼저 분리하세요.":counts.비겁>=3?"비겁이 강해 사람 때문에 돈이 새기 쉬운 구조입니다. 동업과 보증, 빌려주는 돈은 특히 신중하세요.":"재물의 통로가 단순한 편이라 한 가지 수입원을 꾸준히 키우는 방식이 잘 맞습니다."}`,
+    timing:moneyTiming};
+  // 직업 심화
+  const sortedGroups=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+  const topGroup=sortedGroups[0];
+  const workDeep={counts:{관성:counts.관성,인성:counts.인성},topGroup,
+    text:`가장 강한 십신 무리는 ${GROUP_INFO[topGroup].label}(${counts[topGroup]}개)로, ${GROUP_INFO[topGroup].trait}이 무기입니다. 관성 ${counts.관성}개 · 인성 ${counts.인성}개 기준으로 보면 ${counts.관성>=2?"조직과 규칙 안에서 신뢰를 쌓아 올라가는 길이 잘 맞고,":counts.관성===0?"상사의 틀보다 자율성이 보장되는 환경에서 실력이 나오고,":"조직 생활도 가능하지만 내 영역이 분명할 때 더 빛나고,"} ${counts.인성>=2?"자격·학위·전문 지식이 커리어의 지렛대가 됩니다.":counts.인성===0?"이론보다 현장 경험으로 배우는 속도가 빠릅니다.":"필요한 공부를 골라 채우면 승진과 이직의 문이 넓어집니다."}`,
+    jobs:GROUP_INFO[topGroup].jobs,
+    secondJobs:counts[sortedGroups[1]]>0?GROUP_INFO[sortedGroups[1]].jobs:null};
+  // 대운 상세
+  let daeunDetail=null;
+  if(birth&&gender){
+    const du=daeun(saju,birth.y,birth.m,birth.d,birth.hour,gender);
+    if(du) daeunDetail={forward:du.forward,startAge:du.startAge,list:du.list.map(x=>{
+      const info=GOD_INFO[x.god]; const rel=branchRelation(x.pillar.branch,saju.day.branch);
+      return{age:x.age,endAge:x.age+9,pillar:x.pillar,god:x.god,theme:info.theme,rel:rel.label,
+        score:clampScore(godBase[x.god]+rel.score),
+        text:`${x.god} 대운으로 ${info.theme}의 10년입니다. ${info.summary}`,
+        good:info.good,caution:info.caution};})};
+  }
+  return{effYear,saeun,saeunGod,saeunBranchGod,saeunInfo:GOD_INFO[saeunGod],months,bestMonth,lowMonth,fields,
+    counts,detail,weakEl,strongEl,
+    love:{dohwa:dh,spouseGod,spouseBranch:saju.day.branch,spouseText,timing:loveTiming,reunion},
+    money:moneyDeep,work:workDeep,daeunDetail};
+}
+
 /* ---------- UI ---------- */
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -230,6 +380,43 @@ function pillarCard(label,p,dayStem){
   const stemTen=label==="일주"?"일간(나)":tenGod(dayStem,p.stem);
   const branchTen=tenGod(dayStem,BRANCH_MAIN_STEM[p.branch]);
   return `<div class="pillar"><h3>${label}</h3><div class="hanja">${p.hanja}</div><div class="hangul">${p.name} · ${ELEMENTS[stemElement(p.stem)]}${ELEMENTS[BRANCH_ELEMENT[p.branch]]}</div><div class="ten">${stemTen} / ${branchTen}</div></div>`;
+}
+function timingList(items,emptyText){
+  if(!items.length) return `<p class="muted">${emptyText}</p>`;
+  return `<ul>${items.map(t=>`<li><b>${t.year}년 ${t.pillar.name}(${t.pillar.hanja})</b> — ${t.reason}</li>`).join("")}</ul>`;
+}
+function renderDeep(saju,birth,gender){
+  const box=$("deepResult"); if(!box) return;
+  const d=deepFortune(saju,birth,gender);
+  const monthCards=d.months.map(mo=>`<article class="mini"><h3>${mo.term}월운 · ${mo.pillar.name}</h3><div class="score">${mo.score}점</div><p class="muted small">${mo.approx} 무렵부터 · 십신 ${mo.god} · ${mo.theme}</p><p>${mo.text}</p><p><b>힘쓰면 좋은 일</b> ${mo.focus}</p><p class="muted"><b>조심할 점</b> ${mo.caution}</p></article>`).join("");
+  const fieldCards=d.fields.map(f=>`<article class="mini"><h3>${f.label}운 심화</h3><div class="score">${f.score}점</div><p>${f.text}</p><ul>${f.tips.map(t=>`<li>${t}</li>`).join("")}</ul></article>`).join("");
+  const dh=d.love.dohwa;
+  box.innerHTML=`
+  <p class="deep-free">전부 무료입니다. 잠금도 결제도 없이, 입력한 생년월일로 이 브라우저 안에서 바로 계산했습니다.</p>
+  <h3>${d.effYear}년 신년운세 · ${d.saeun.name}(${d.saeun.hanja})년</h3>
+  <p>올해 세운의 십신은 <b>${d.saeunGod}</b>(${d.saeunInfo.theme}), 지지 속 기운은 ${d.saeunBranchGod}입니다. ${d.saeunInfo.summary} ${d.saeunInfo.good} 다만 ${d.saeunInfo.caution}</p>
+  <p class="muted">연운은 입춘을 기준으로 바뀌므로, 1월~입춘 전에는 전해 세운으로 풀이합니다. 가장 흐름이 좋은 달은 <b>${d.bestMonth.term}월운(${d.bestMonth.pillar.name}, ${d.bestMonth.score}점)</b>, 여유를 둘 달은 <b>${d.lowMonth.term}월운(${d.lowMonth.pillar.name}, ${d.lowMonth.score}점)</b>입니다.</p>
+  <h3>월별 흐름 12개월</h3><div class="grid deep-months">${monthCards}</div>
+  <h3>분야별 상세 풀이</h3><div class="grid">${fieldCards}</div>
+  <h3>연애운 심화 · 도화와 배우자궁</h3>
+  <p><b>도화</b> — ${dh.has?`사주의 ${dh.where.join("·")}에 도화(${dh.targets.map(b=>BRANCHES[b]).join("·")})가 있어 이성에게 눈에 띄고 인연이 닿기 쉬운 편입니다. 매력이 강할수록 관계의 경계와 약속을 분명히 하면 좋은 인연이 오래 갑니다.`:`사주 안에 도화가 드러나 있지 않아, 화려한 첫인상보다 함께 시간을 보내며 정이 쌓이는 인연이 잘 맞습니다. 도화가 없다고 연애운이 약한 것은 아니며, 아래 연애 시기 흐름을 함께 보세요.`}</p>
+  <p><b>배우자궁(일지 ${BRANCHES[d.love.spouseBranch]})</b> — 십신은 ${d.love.spouseGod}입니다. ${d.love.spouseText}</p>
+  <h4>연애 시기 흐름 (앞으로 5년)</h4>
+  ${timingList(d.love.timing,"앞으로 5년 안에 인연 기운이 특별히 강하게 잡히는 해는 없습니다. 일상 속 만남을 꾸준히 넓히는 쪽이 좋습니다.")}
+  <h4>재회운</h4><div class="score">${d.love.reunion.score}점</div><p>${d.love.reunion.text}</p>
+  <h3>재물운 심화 · 돈이 들어오는 시기</h3>
+  <p>${d.money.text}</p>
+  <h4>돈 흐름이 활발해지는 해 (앞으로 6년)</h4>
+  ${timingList(d.money.timing,"앞으로 6년 안에 재성 기운이 강하게 들어오는 해는 잡히지 않습니다. 지출 구조를 다듬고 수입원을 하나씩 늘리는 준비 기간으로 쓰세요.")}
+  <p class="muted">재물 풀이는 흐름을 읽는 참고용입니다. 투자와 대출 같은 결정은 실제 재무 상태와 전문가 조언을 근거로 하세요.</p>
+  <h3>직업운 심화 · 맞는 직업군</h3>
+  <p>${d.work.text}</p>
+  <p><b>잘 맞는 직업군</b> — ${d.work.jobs}${d.work.secondJobs?`<br><b>함께 살리면 좋은 방향</b> — ${d.work.secondJobs}`:""}</p>
+  <h3>대운 상세 풀이</h3>
+  ${d.daeunDetail?`<p class="muted">${d.daeunDetail.forward?"순행":"역행"} 대운 · ${d.daeunDetail.startAge}세부터 10년마다 바뀝니다. 각 대운의 십신과 오행 흐름으로 풀었습니다.</p>
+  <div class="grid">${d.daeunDetail.list.map(x=>`<article class="mini"><h3>${x.age}~${x.endAge}세 · ${x.pillar.name} 대운</h3><div class="score">${x.score}점</div><p class="muted small">${x.pillar.hanja} · ${x.god} · ${x.theme} · 일지와의 관계 ${x.rel}</p><p>${x.text}</p><p><b>힘쓰면 좋은 일</b> ${x.good}</p><p class="muted"><b>조심할 점</b> ${x.caution}</p></article>`).join("")}</div>`
+  :`<p class="muted">성별을 선택하고 다시 사주를 보면 대운별 상세 풀이까지 계산해드립니다. 대운 방향(순행·역행)이 성별과 연간의 음양으로 정해지기 때문입니다.</p><p><a class="btn" href="#sajuCard">성별 선택하러 가기</a></p>`}
+  <p class="muted" style="margin-top:16px">심화 풀이는 전통 명리 이론을 바탕으로 한 참고용 콘텐츠입니다. 연애·재물·직업·건강의 중요한 결정은 본인의 판단과 현실의 정보, 필요한 경우 전문가 상담을 근거로 하세요.</p>`;
 }
 function renderSaju(){
   const dateVal=$("birthDate").value; if(!dateVal) return;
@@ -259,7 +446,7 @@ function renderSaju(){
     <article class="mini"><h3>${pf.year.label} · ${pf.year.pillar.name}년</h3><div class="score">${pf.year.score}점</div><p>세운 십신은 ${pf.year.god}입니다. 한 해의 큰 방향을 잡을 때 참고하세요.</p></article>
     <article class="mini"><h3>${pf.month.label} · ${pf.month.pillar.name}월</h3><div class="score">${pf.month.score}점</div><p>월운 십신은 ${pf.month.god}입니다. 이번 달 일정 조정에 참고하세요.</p></article></div>
     <h3>대운</h3>${du?`<p class="muted">${du.forward?"순행":"역행"} · ${du.startAge}세부터 10년마다 바뀝니다.</p><div class="grid">${du.list.map(x=>`<article class="mini"><h3>${x.age}세~</h3><div class="score">${x.pillar.name}</div><p>${x.pillar.hanja} · ${x.god}</p></article>`).join("")}</div>`:`<p class="muted">성별을 선택하면 대운 흐름도 계산해드립니다.</p>`}`;})()}
-  <p style="margin-top:14px"><button class="btn" type="button" id="shareBtn">결과 공유하기</button></p>`;
+  <p style="margin-top:14px"><button class="btn" type="button" id="shareBtn">결과 공유하기</button> <a class="btn primary" href="#deepCard">심화 풀이 바로 보기 (무료)</a></p>`;
   $("shareBtn").addEventListener("click",async()=>{
     const text=`내 사주팔자: ${saju.year.name}년 ${saju.month.name}월 ${saju.day.name}일${saju.time?" "+saju.time.name+"시":""} · 오늘 운세 ${fortune.total}점 (사주레이더)`;
     try{
@@ -267,6 +454,7 @@ function renderSaju(){
       else{await navigator.clipboard.writeText(text+" "+location.href);$("shareBtn").textContent="복사됐어요";}
     }catch(e){/* 사용자가 취소한 경우 */}
   });
+  renderDeep(saju,{y,m,d,hour},$("gender")?$("gender").value:"");
 }
 function renderToday(){
   const t=todayStr(); const [y,m,d]=t.split("-").map(Number);
@@ -295,7 +483,7 @@ function renderCompat(){
   $("compatResult").innerHTML=`<h3>궁합 ${r.score}점</h3><p><b>${r.verdict}</b></p>
   <p>${ANIMALS[sa.year.branch]}띠 ${sa.day.name}일주 × ${ANIMALS[sb.year.branch]}띠 ${sb.day.name}일주</p>
   <ul>${r.notes.map(n=>`<li>${n}</li>`).join("")}</ul>
-  <p class="muted">태어난 시간까지 넣은 정밀 궁합과 시기별 흐름은 심화 풀이(준비 중)에서 다룰 예정입니다.</p>`;
+  <p class="muted">연애 시기와 재회운 같은 시기별 흐름은 아래 심화 풀이에서 무료로 확인할 수 있습니다.</p>`;
 }
 function renderDream(q){
   const found=searchDream(q);
@@ -323,9 +511,8 @@ function init(){
     document.querySelectorAll("[data-dream]").forEach(btn=>btn.addEventListener("click",()=>{dq.value=btn.dataset.dream;renderDream(btn.dataset.dream);}));
     dq.addEventListener("input",()=>renderDream(dq.value));
   }
-  document.querySelectorAll("[data-soon]").forEach(btn=>btn.addEventListener("click",()=>{btn.textContent="준비 중이에요";}));
 }
 if(typeof document!=="undefined") document.addEventListener("DOMContentLoaded",init);
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={calcSaju,tenGod,elementCounts,fortuneFor,compatibility,searchDream,DREAMS,sunLongitude,dayIndex,daeun,periodFortune,solarTermDistanceDays};
+  module.exports={calcSaju,tenGod,elementCounts,fortuneFor,compatibility,searchDream,DREAMS,sunLongitude,dayIndex,daeun,periodFortune,solarTermDistanceDays,deepFortune,tenGodCounts,dohwaInfo,monthPillarsOf,yearPillarOf};
 }
