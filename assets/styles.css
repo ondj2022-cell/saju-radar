@@ -36,3 +36,8 @@ footer a{color:var(--accent)}
 .lucky{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .lucky span{background:var(--chip);border-radius:999px;padding:6px 14px;font-weight:600}
 @media(max-width:640px){.pillars{grid-template-columns:repeat(2,1fr)}.hero{flex-direction:column}.form-grid>*{flex:1 1 100%}}
+
+.deep-free{background:var(--chip);border-radius:10px;padding:10px 14px;font-weight:700}
+#deepResult h3{margin:22px 0 8px}#deepResult h4{margin:16px 0 6px}
+.deep-months{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+#deepResult ul{margin:6px 0;padding-left:20px}
