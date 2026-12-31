@@ -129,3 +129,35 @@ html[data-theme=dark] .char-card{color:#241735}
   .rank-num{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){.flip-card{transition:none}}
+
+/* 이미지 일러스트: 히어로 · 섹션/목차 아이콘 · 캐릭터 · 오행 · 카드 뒷면 */
+.hero{align-items:center}
+.hero-text{flex:1 1 340px;min-width:0}
+.hero-art{flex:1 1 420px;max-width:560px;width:100%;height:auto;border-radius:22px;border:1px solid var(--border);box-shadow:0 14px 34px rgba(36,23,53,.22)}
+html[data-theme=dark] .hero-art{box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.section-title{display:flex;align-items:center;gap:12px;margin-top:0}
+.section-icon{width:44px;height:44px;border-radius:13px;flex:0 0 auto}
+.mini-icon{width:52px;height:52px;border-radius:15px;margin-bottom:8px}
+.fun-title{display:flex;align-items:center;gap:10px}
+.fun-thumb{width:36px;height:48px;border-radius:8px;object-fit:cover;flex:0 0 auto}
+.flip-front{padding:0;overflow:hidden;background-size:cover;background-position:center}
+.flip-front.lucky-front{background-image:url("img/card-lucky.svg")}
+.flip-front.year-front{background-image:url("img/card-year.svg")}
+.char-img{width:120px;height:120px;border-radius:28px;flex:0 0 auto;background:rgba(255,255,255,.65)}
+.char-chip-img{width:84px;height:84px;border-radius:20px}
+.toc-title{display:flex;align-items:center;gap:10px;min-width:0}
+.toc-icon{width:42px;height:42px;border-radius:13px;flex:0 0 auto}
+.element-strip{display:flex;gap:8px;margin:10px 0 2px}
+.element-icon{width:40px;height:40px;border-radius:12px;vertical-align:middle}
+.element-icon.small{width:24px;height:24px;border-radius:7px}
+.result-name{font-size:19px;font-weight:800;margin:0 0 2px;color:var(--accent)}
+.name-table-wrap{overflow-x:auto}
+.name-table{width:100%;border-collapse:collapse;margin:8px 0}
+.name-table th,.name-table td{border:1px solid var(--border);padding:8px 10px;text-align:left}
+.name-table th{background:var(--chip)}
+@media(max-width:760px){
+  .hero{flex-direction:column;align-items:stretch}
+  .hero-art{max-width:none}
+  .char-img{width:104px;height:104px}
+  .toc-icon{width:36px;height:36px}
+}
