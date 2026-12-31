@@ -11,11 +11,15 @@
 <p class="muted">가입 없이 무료 · 입력한 생년월일은 서버로 보내지 않고 이 브라우저 안에서만 계산합니다.</p>
 <p id="todayLine" class="today-line">오늘 일진을 계산 중…</p></div>
 <button id="themeBtn" type="button">🌙 다크모드</button></header>
+<nav class="quicknav" aria-label="빠른 이동"><a href="#sajuCard">내 사주</a><a href="#todayCard">오늘 운세</a><a href="#compatCard">궁합</a><a href="#dreamCard">꿈해몽</a><a href="#deepCard">심화 풀이</a></nav>
 <main>
 <section class="card" id="sajuCard"><h2>내 사주팔자 무료로 보기</h2>
-<p class="muted">양력 생년월일시를 입력하세요. 연주·월주는 입춘과 절기(태양 황경)를 기준으로 계산합니다.</p>
+<p class="muted">양력 또는 음력 생년월일시를 입력하세요. 연주·월주는 입춘과 절기(태양 황경)를 기준으로 계산합니다. 가입·결제 없이 전부 무료입니다.</p>
+<div id="savedProfile"></div>
 <form id="sajuForm" class="form-grid">
+<label>달력 <select id="calendar"><option value="solar">양력</option><option value="lunar">음력</option></select></label>
 <label>생년월일 <input type="date" id="birthDate" required min="1900-01-01" max="2100-12-31"></label>
+<label class="check"><input type="checkbox" id="leapMonth" disabled> 윤달</label>
 <label>태어난 시간 <input type="time" id="birthTime" value="12:00"></label>
 <label class="check"><input type="checkbox" id="timeUnknown"> 태어난 시간 모름</label>
 <label>성별 (대운 계산용) <select id="gender"><option value="">선택 안 함</option><option value="male">남성</option><option value="female">여성</option></select></label>
@@ -26,19 +30,19 @@
 
 <div class="adslot">광고 영역 (애드센스 승인 후 표시)</div>
 
-<section class="card"><h2>오늘의 운세</h2><div id="todayFortune"></div></section>
+<section class="card" id="todayCard"><h2>오늘의 운세</h2><div id="todayFortune"></div></section>
 
 <section class="card"><h2>띠별 오늘 운세</h2><p class="muted">오늘 일진 지지와 각 띠의 합·충 관계를 기준으로 정리했습니다.</p><div id="zodiacGrid" class="grid"></div></section>
 
 <section class="card" id="compatCard"><h2>궁합 보기</h2>
-<p class="muted">두 사람의 생년월일을 넣으면 일간 오행과 일지 관계를 중심으로 궁합을 계산합니다.</p>
+<p class="muted">두 사람의 양력 생년월일을 넣으면 일간 오행과 일지 관계를 중심으로 궁합을 계산합니다. (음력 생일은 위 사주 입력에서 양력으로 변환된 날짜를 확인해 넣어주세요.)</p>
 <form id="compatForm" class="form-grid">
 <label>첫 번째 사람 <input type="date" id="compatA" required min="1900-01-01" max="2100-12-31"></label>
 <label>두 번째 사람 <input type="date" id="compatB" required min="1900-01-01" max="2100-12-31"></label>
 <button class="btn primary" type="submit">궁합 보기</button></form>
 <div id="compatResult" aria-live="polite"></div></section>
 
-<section class="card"><h2>꿈해몽 검색</h2>
+<section class="card" id="dreamCard"><h2>꿈해몽 검색</h2>
 <p class="muted">자주 찾는 꿈 키워드를 눌러보거나 직접 검색하세요.</p>
 <input id="dreamQ" type="search" placeholder="예: 돼지, 이빨, 물, 뱀" aria-label="꿈 키워드 검색">
 <div id="dreamChips" class="chips"></div><div id="dreamResult" aria-live="polite"></div></section>
@@ -61,7 +65,8 @@
 
 <section class="card"><h2>자주 묻는 질문</h2>
 <details><summary>사주팔자는 어떻게 계산하나요?</summary><p>연주는 입춘, 월주는 24절기 중 절입 시각(태양 황경)을 기준으로 정하고, 일주는 60갑자 순환, 시주는 태어난 시간의 2시간 구간으로 계산합니다. 진태양시(지역 경도) 보정은 적용하지 않으며, 밤 11시 이후 출생은 다음 날 일주로 계산합니다.</p></details>
-<details><summary>생년월일이 서버에 저장되나요?</summary><p>아니요. 모든 계산은 이 브라우저 안에서만 이루어지고, 입력값은 서버로 전송하거나 저장하지 않습니다.</p></details>
+<details><summary>생년월일이 서버에 저장되나요?</summary><p>아니요. 모든 계산은 이 브라우저 안에서만 이루어지고 서버로 전송하지 않습니다. ‘이 기기에 내 사주 저장’을 직접 누른 경우에만 이 기기 브라우저 안에 저장되며, 언제든 삭제할 수 있습니다.</p></details>
+<details><summary>음력 생일도 입력할 수 있나요?</summary><p>네. 달력을 ‘음력’으로 바꾸고 윤달이면 윤달을 체크하세요. 한국 음력(단기력) 기준으로 양력으로 바꿔 계산하고, 변환된 양력 날짜를 결과에 함께 보여드립니다.</p></details>
 <details><summary>태어난 시간을 모르면 어떻게 하나요?</summary><p>‘태어난 시간 모름’을 체크하면 시주를 빼고 연·월·일 세 기둥으로 풀이합니다.</p></details>
 <details><summary>운세를 믿어도 되나요?</summary><p>운세는 전통 명리 이론을 바탕으로 한 참고용 콘텐츠입니다. 건강·투자·진로 같은 중요한 결정은 현실의 정보와 전문가 상담을 근거로 판단하세요.</p></details>
 <details><summary>심화 풀이도 무료인가요?</summary><p>네. 신년운세 월별 흐름, 연애·재회, 재물, 직업, 대운 상세까지 전부 무료이며 잠금이나 결제가 없습니다. 생년월일시를 입력하면 바로 생성됩니다.</p></details>
