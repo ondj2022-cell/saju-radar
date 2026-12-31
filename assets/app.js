@@ -371,6 +371,41 @@ function deepFortune(saju,birth,gender,now){
     money:moneyDeep,work:workDeep,daeunDetail};
 }
 
+
+/* 음력(한국 단기력) -> 양력 변환. 브라우저 내장 달력(Intl dangi) 사용, 서버 전송 없음 */
+let _dangiFmt=null;
+function lunarToSolar(y,m,d,leap){
+  try{
+    if(!_dangiFmt) _dangiFmt=new Intl.DateTimeFormat("ko-KR-u-ca-dangi",{year:"numeric",month:"numeric",day:"numeric"});
+    const start=new Date(y,0,1);
+    for(let i=0;i<430;i++){
+      const dt=new Date(start.getTime()+i*86400000);
+      const parts={}; _dangiFmt.formatToParts(dt).forEach(p=>{parts[p.type]=p.value;});
+      const ly=Number(parts.relatedYear||parts.year);
+      const raw=String(parts.month||"");
+      const isLeap=raw.indexOf("윤")===0;
+      const lm=Number(raw.replace("윤",""));
+      if(ly===y&&lm===m&&Number(parts.day)===d&&isLeap===!!leap){
+        return{y:dt.getFullYear(),m:dt.getMonth()+1,d:dt.getDate()};
+      }
+    }
+  }catch(e){/* 미지원 브라우저 */}
+  return null;
+}
+/* 오늘 일진 십신별 구체 행동 제안 (독자 작성) */
+const GOD_ACTION={
+ 비견:{do:"동료·친구와 의견을 나누고 공동 작업을 시작하기 좋은 날입니다.",avoid:"자존심 싸움으로 번질 말은 한 번 접어두세요."},
+ 겁재:{do:"경쟁이 있는 일은 규칙과 몫을 먼저 문서로 정해두세요.",avoid:"충동적인 지출과 보증, 남의 부탁을 덥석 받는 일은 피하세요."},
+ 식신:{do:"맛있는 식사와 취미처럼 몸이 즐거운 일에 시간을 쓰면 흐름이 살아납니다.",avoid:"과식과 늦은 야식은 컨디션을 떨어뜨릴 수 있습니다."},
+ 상관:{do:"아이디어를 글로 정리해 발표·제안하면 주목받기 좋은 날입니다.",avoid:"윗사람과의 말다툼은 이겨도 남는 게 적습니다."},
+ 편재:{do:"미뤄둔 정산, 중고 거래, 부수입 기회를 챙겨보기 좋은 날입니다.",avoid:"한 번에 크게 거는 투자 결정은 오늘 확정하지 마세요."},
+ 정재:{do:"가계부와 고정지출을 점검하고 저축 자동이체를 확인하세요.",avoid:"계획에 없는 할부 구매는 다음 달로 미루세요."},
+ 편관:{do:"미뤄둔 어려운 일을 정면으로 처리하면 의외로 빨리 끝납니다.",avoid:"과로와 무리한 운동은 몸에 무리가 갈 수 있습니다."},
+ 정관:{do:"공식 문서, 신청, 면접처럼 절차가 있는 일을 진행하기 좋습니다.",avoid:"규칙을 건너뛰는 지름길은 나중에 발목을 잡을 수 있습니다."},
+ 편인:{do:"혼자 공부하거나 자료를 파고들면 깊이 있는 성과가 나옵니다.",avoid:"생각만 길어져 실행이 늦어지지 않게 마감 시간을 정하세요."},
+ 정인:{do:"어른·선배의 조언을 구하고 자격·공부 계획을 세우기 좋은 날입니다.",avoid:"남의 말에 기대어 내 결정을 미루지는 마세요."}};
+const ELEMENT_TRAIT=["성장·추진","열정·표현","안정·신뢰","결단·정리","지혜·유연"];
+
 /* ---------- UI ---------- */
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -418,9 +453,19 @@ function renderDeep(saju,birth,gender){
   :`<p class="muted">성별을 선택하고 다시 사주를 보면 대운별 상세 풀이까지 계산해드립니다. 대운 방향(순행·역행)이 성별과 연간의 음양으로 정해지기 때문입니다.</p><p><a class="btn" href="#sajuCard">성별 선택하러 가기</a></p>`}
   <p class="muted" style="margin-top:16px">심화 풀이는 전통 명리 이론을 바탕으로 한 참고용 콘텐츠입니다. 연애·재물·직업·건강의 중요한 결정은 본인의 판단과 현실의 정보, 필요한 경우 전문가 상담을 근거로 하세요.</p>`;
 }
+let lastResult=null;
 function renderSaju(){
   const dateVal=$("birthDate").value; if(!dateVal) return;
-  const [y,m,d]=dateVal.split("-").map(Number);
+  let [y,m,d]=dateVal.split("-").map(Number);
+  const cal=$("calendar")?$("calendar").value:"solar";
+  const leap=$("leapMonth")?$("leapMonth").checked:false;
+  let solarNote="";
+  if(cal==="lunar"){
+    const conv=lunarToSolar(y,m,d,leap);
+    if(!conv){$("sajuResult").innerHTML=`<p class="muted">음력 ${y}년 ${leap?"윤":""}${m}월 ${d}일을 양력으로 바꾸지 못했습니다. 날짜와 윤달 여부를 확인해주세요. 이 브라우저가 음력 변환을 지원하지 않을 수도 있습니다.</p>`;return;}
+    solarNote=` (음력 ${y}.${leap?"윤":""}${m}.${d} → 양력 ${conv.y}.${conv.m}.${conv.d})`;
+    y=conv.y;m=conv.m;d=conv.d;
+  }
   const unknown=$("timeUnknown").checked;
   const hour=unknown?null:Number(($("birthTime").value||"12:00").split(":")[0]);
   const saju=calcSaju(y,m,d,hour);
@@ -431,8 +476,19 @@ function renderSaju(){
   const fortune=fortuneFor(saju,todayStr());
   const bars=ELEMENTS.map((e,i)=>`<div class="bar-row"><span>${e}(${ELEMENT_HANJA[i]})</span><span class="bar"><i style="width:${counts[i]/max*100}%"></i></span><span>${counts[i]}</span></div>`).join("");
   const cats=fortune.cats.map(c=>`<article class="mini"><h3>${c.label}</h3><div class="score">${c.score}점</div><p>${c.text}</p></article>`).join("");
+  const bestCat=[...fortune.cats].sort((a,b)=>b.score-a.score)[0];
+  const action=GOD_ACTION[fortune.god]||{do:"",avoid:""};
+  const keyword=`${STEMS[saju.day.stem]}${ELEMENTS[stemElement(saju.day.stem)]} 일간(${ELEMENT_TRAIT[stemElement(saju.day.stem)]}) · ${strong} 기운이 강한 사주`;
+  lastResult={saju,fortune,keyword,dateVal,unknown,cal,leap,gender:$("gender")?$("gender").value:"",time:$("birthTime").value};
   $("sajuResult").innerHTML=`
-  <h3>${esc(dateVal)}${unknown?" (시간 모름)":" "+esc($("birthTime").value)} · ${ANIMALS[saju.year.branch]}띠</h3>
+  <div class="summary-card">
+    <p class="summary-key">${esc(keyword)}</p>
+    <p class="summary-score">오늘 운세 <b>${fortune.total}점</b> · 가장 좋은 분야 ${bestCat.label} ${bestCat.score}점</p>
+    <p><b>오늘 해보면 좋은 일</b> — ${action.do}</p>
+    <p class="muted"><b>오늘 피하면 좋은 일</b> — ${action.avoid}</p>
+    <p class="muted small">핵심만 먼저 보여드렸습니다. 사주팔자·오행·분야별 점수는 아래에서, 신년·연애·재물·직업·대운 심화는 맨 아래에서 전부 무료로 볼 수 있습니다.</p>
+  </div>
+  <h3>${esc(dateVal)}${esc(solarNote)}${unknown?" (시간 모름)":" "+esc($("birthTime").value)} · ${ANIMALS[saju.year.branch]}띠</h3>
   <div class="pillars">${pillarCard("연주",saju.year,saju.day.stem)}${pillarCard("월주",saju.month,saju.day.stem)}${pillarCard("일주",saju.day,saju.day.stem)}${pillarCard("시주",saju.time,saju.day.stem)}</div>
   <p><b>일간 ${STEMS[saju.day.stem]}${ELEMENTS[stemElement(saju.day.stem)]}</b> — ${STEM_DESC[saju.day.stem]}</p>
   <h3>오행 분포</h3>${bars}
@@ -446,7 +502,12 @@ function renderSaju(){
     <article class="mini"><h3>${pf.year.label} · ${pf.year.pillar.name}년</h3><div class="score">${pf.year.score}점</div><p>세운 십신은 ${pf.year.god}입니다. 한 해의 큰 방향을 잡을 때 참고하세요.</p></article>
     <article class="mini"><h3>${pf.month.label} · ${pf.month.pillar.name}월</h3><div class="score">${pf.month.score}점</div><p>월운 십신은 ${pf.month.god}입니다. 이번 달 일정 조정에 참고하세요.</p></article></div>
     <h3>대운</h3>${du?`<p class="muted">${du.forward?"순행":"역행"} · ${du.startAge}세부터 10년마다 바뀝니다.</p><div class="grid">${du.list.map(x=>`<article class="mini"><h3>${x.age}세~</h3><div class="score">${x.pillar.name}</div><p>${x.pillar.hanja} · ${x.god}</p></article>`).join("")}</div>`:`<p class="muted">성별을 선택하면 대운 흐름도 계산해드립니다.</p>`}`;})()}
-  <p style="margin-top:14px"><button class="btn" type="button" id="shareBtn">결과 공유하기</button> <a class="btn primary" href="#deepCard">심화 풀이 바로 보기 (무료)</a></p>`;
+  <p class="action-row"><button class="btn" type="button" id="shareBtn">결과 공유하기</button>
+  <button class="btn" type="button" id="copyBtn">결과 복사</button>
+  <button class="btn" type="button" id="imgBtn">결과 이미지 저장</button>
+  <button class="btn" type="button" id="saveBtn">이 기기에 내 사주 저장</button>
+  <a class="btn primary" href="#deepCard">심화 풀이 바로 보기 (무료)</a></p>
+  <p class="muted small">저장은 이 기기 브라우저 안에만 됩니다. 서버로 보내지 않으며, 다음에 들어오면 오늘 운세를 바로 보여드립니다.</p>`;
   $("shareBtn").addEventListener("click",async()=>{
     const text=`내 사주팔자: ${saju.year.name}년 ${saju.month.name}월 ${saju.day.name}일${saju.time?" "+saju.time.name+"시":""} · 오늘 운세 ${fortune.total}점 (사주레이더)`;
     try{
@@ -454,7 +515,49 @@ function renderSaju(){
       else{await navigator.clipboard.writeText(text+" "+location.href);$("shareBtn").textContent="복사됐어요";}
     }catch(e){/* 사용자가 취소한 경우 */}
   });
+  const resultText=`내 사주팔자: ${saju.year.name}년 ${saju.month.name}월 ${saju.day.name}일${saju.time?" "+saju.time.name+"시":""} · ${keyword} · 오늘 운세 ${fortune.total}점 (사주레이더)`;
+  $("copyBtn").addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText(resultText+" "+location.href);$("copyBtn").textContent="복사됐어요";}
+    catch(e){$("copyBtn").textContent="복사 실패 — 공유 버튼을 써보세요";}
+  });
+  $("saveBtn").addEventListener("click",()=>{
+    try{
+      localStorage.setItem("sajuRadar.profile",JSON.stringify({date:dateVal,time:$("birthTime").value,unknown,cal,leap,gender:$("gender")?$("gender").value:""}));
+      $("saveBtn").textContent="저장됐어요 (이 기기에만)";
+      renderSavedBanner(false);
+    }catch(e){$("saveBtn").textContent="저장 실패";}
+  });
+  $("imgBtn").addEventListener("click",()=>downloadResultImage(saju,fortune,keyword));
   renderDeep(saju,{y,m,d,hour},$("gender")?$("gender").value:"");
+}
+function downloadResultImage(saju,fortune,keyword){
+  const c=document.createElement("canvas");c.width=1080;c.height=1080;
+  const x=c.getContext("2d");
+  x.fillStyle="#241735";x.fillRect(0,0,1080,1080);
+  x.fillStyle="#f1eafd";x.textAlign="center";
+  x.font="700 54px sans-serif";x.fillText("🔮 사주레이더",540,140);
+  x.font="800 92px sans-serif";
+  x.fillText(`${saju.year.hanja} ${saju.month.hanja} ${saju.day.hanja}${saju.time?" "+saju.time.hanja:""}`,540,300);
+  x.font="600 44px sans-serif";
+  x.fillText(`${saju.year.name}년 ${saju.month.name}월 ${saju.day.name}일${saju.time?" "+saju.time.name+"시":""}`,540,380);
+  x.font="500 40px sans-serif";x.fillStyle="#c9b8ee";
+  x.fillText(keyword,540,470);
+  x.fillStyle="#fbbf24";x.font="800 120px sans-serif";
+  x.fillText(`오늘 운세 ${fortune.total}점`,540,640);
+  x.fillStyle="#f1eafd";x.font="500 40px sans-serif";
+  x.fillText(`행운의 숫자 ${fortune.luckyNumber} · ${fortune.luckyColor} · ${fortune.luckyDir}`,540,740);
+  x.fillStyle="#c9b8ee";x.font="400 34px sans-serif";
+  x.fillText("전부 무료 · 가입 없이 바로",540,880);
+  x.fillText(location.host+location.pathname,540,940);
+  const a=document.createElement("a");
+  a.download="saju-radar-result.png";a.href=c.toDataURL("image/png");a.click();
+}
+function renderSavedBanner(auto){
+  const box=$("savedProfile"); if(!box) return;
+  let p=null; try{p=JSON.parse(localStorage.getItem("sajuRadar.profile")||"null");}catch(e){}
+  if(!p||!p.date){box.innerHTML="";return;}
+  box.innerHTML=`<p class="saved-banner">이 기기에 저장된 사주가 있습니다 (${esc(p.date)}${p.cal==="lunar"?" 음력":""}). ${auto?"오늘 운세를 바로 계산해 보여드렸습니다.":""} <button class="btn small-btn" type="button" id="clearSaved">저장 삭제</button></p>`;
+  $("clearSaved").addEventListener("click",()=>{localStorage.removeItem("sajuRadar.profile");box.innerHTML="";});
 }
 function renderToday(){
   const t=todayStr(); const [y,m,d]=t.split("-").map(Number);
@@ -501,6 +604,20 @@ function init(){
     document.documentElement.dataset.theme=next; localStorage.setItem("sajuRadar.theme",next);
   });
   renderToday();
+  const calSel=$("calendar"), leapBox=$("leapMonth"), timeBox=$("birthTime"), unkBox=$("timeUnknown");
+  if(calSel&&leapBox) calSel.addEventListener("change",()=>{leapBox.disabled=calSel.value!=="lunar";if(leapBox.disabled)leapBox.checked=false;});
+  if(unkBox&&timeBox) unkBox.addEventListener("change",()=>{timeBox.disabled=unkBox.checked;});
+  let savedProfile=null; try{savedProfile=JSON.parse(localStorage.getItem("sajuRadar.profile")||"null");}catch(e){}
+  if(savedProfile&&savedProfile.date&&$("birthDate")){
+    $("birthDate").value=savedProfile.date;
+    if(calSel) calSel.value=savedProfile.cal||"solar";
+    if(leapBox){leapBox.disabled=(savedProfile.cal!=="lunar");leapBox.checked=!!savedProfile.leap;}
+    if(timeBox&&savedProfile.time) timeBox.value=savedProfile.time;
+    if(unkBox){unkBox.checked=!!savedProfile.unknown;if(timeBox)timeBox.disabled=unkBox.checked;}
+    if($("gender")) $("gender").value=savedProfile.gender||"";
+    renderSavedBanner(true);
+    renderSaju();
+  }
   const form=$("sajuForm");
   if(form) form.addEventListener("submit",e=>{e.preventDefault();renderSaju();});
   const cf=$("compatForm");
@@ -514,5 +631,5 @@ function init(){
 }
 if(typeof document!=="undefined") document.addEventListener("DOMContentLoaded",init);
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={calcSaju,tenGod,elementCounts,fortuneFor,compatibility,searchDream,DREAMS,sunLongitude,dayIndex,daeun,periodFortune,solarTermDistanceDays,deepFortune,tenGodCounts,dohwaInfo,monthPillarsOf,yearPillarOf};
+  module.exports={lunarToSolar,GOD_ACTION,calcSaju,tenGod,elementCounts,fortuneFor,compatibility,searchDream,DREAMS,sunLongitude,dayIndex,daeun,periodFortune,solarTermDistanceDays,deepFortune,tenGodCounts,dohwaInfo,monthPillarsOf,yearPillarOf};
 }
