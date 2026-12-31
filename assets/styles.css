@@ -53,3 +53,34 @@ footer a{color:var(--accent)}
 .saved-banner{background:var(--chip);border-radius:12px;padding:12px 14px;font-weight:600}
 input:disabled,select:disabled{opacity:.45}
 @media(max-width:640px){.action-row .btn{flex:1 1 45%;text-align:center}input,select{min-height:48px}}
+
+/* 목차별 요약/심화풀이: 처음엔 제목과 두 버튼만 */
+.result-head{border:2px solid var(--accent);border-radius:16px;padding:18px;margin:16px 0 4px;background:var(--bg)}
+.result-head .summary-key{font-size:21px}
+.result-head p{margin:4px 0}
+.toc-hint{font-size:15px}
+.toc-list{display:grid;gap:12px;margin:14px 0}
+.toc-item{border:1px solid var(--border);border-radius:16px;background:var(--bg);overflow:hidden}
+.toc-head{padding:16px 16px 14px}
+.toc-head h3{margin:0;font-size:22px;line-height:1.35;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.toc-head h3>span:first-child{min-width:0}
+.toc-score{flex:0 0 auto;font-size:14px;font-weight:700;color:var(--accent);background:var(--chip);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.toc-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.toc-btn{min-height:58px;font-size:18px;font-weight:800;border:2px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);cursor:pointer;padding:10px}
+.toc-btn[data-mode="deep"]{border-color:var(--accent);color:var(--accent)}
+.toc-btn.active[data-mode="summary"]{background:var(--chip);border-color:var(--accent)}
+.toc-btn.active[data-mode="deep"]{background:var(--accent);color:#fff}
+.toc-btn:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.toc-panel{border-top:1px solid var(--border);padding:6px 16px 18px;background:var(--card)}
+.toc-panel p{margin:12px 0;line-height:1.75}
+.toc-panel h4{font-size:18px;margin:20px 0 6px}
+.toc-panel ul{margin:8px 0;padding-left:20px;line-height:1.7}
+.toc-lead{font-size:18px;font-weight:800}
+@media(max-width:640px){
+  .toc-head{padding:14px 14px 12px}
+  .toc-head h3{font-size:20px}
+  .toc-score{font-size:13px;padding:3px 10px}
+  .toc-btn{min-height:60px;font-size:17px}
+  .toc-panel{padding:4px 14px 16px}
+  .result-head{padding:16px 14px}
+}
