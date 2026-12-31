@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사주레이더 | 무료 사주팔자·오늘의 운세·궁합</title><meta name="description" content="생년월일시만 넣으면 사주팔자, 오늘의 운세, 궁합, 띠별 운세, 꿈해몽을 무료로 확인하세요. 입력값은 브라우저 안에서만 계산합니다.">
+<link rel="icon" href="favicon.svg"><link rel="manifest" href="manifest.json">
+<meta property="og:title" content="사주레이더 | 무료 사주팔자·오늘의 운세·궁합"><meta property="og:description" content="생년월일시만 넣으면 사주팔자, 오늘의 운세, 궁합, 띠별 운세, 꿈해몽을 무료로 확인하세요. 입력값은 브라우저 안에서만 계산합니다.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ondj2022-cell.github.io/saju-radar/">
+<link rel="stylesheet" href="assets/styles.css"><script src="config.js"></script></head>
+<body><nav class="tabbar" aria-label="레이더 사이트 이동"><a href="https://ondj2022-cell.github.io/price-radar/">가격레이더</a><a href="https://ondj2022-cell.github.io/grant-radar/">지원레이더</a><a href="https://ondj2022-cell.github.io/deuktem-note/">득템노트</a><a href="https://ondj2022-cell.github.io/cheongyak-radar/">청약레이더</a><a href="https://ondj2022-cell.github.io/loan-radar/">대출레이더</a><a href="https://ondj2022-cell.github.io/exam-radar/">시험레이더</a><a href="https://ondj2022-cell.github.io/festival-radar/">축제레이더</a><a href="https://ondj2022-cell.github.io/saju-radar/" class="active" aria-current="page">사주레이더</a><a href="https://ondj2022-cell.github.io/alba-radar/">알바레이더</a></nav>
+<header class="hero"><div><h1>🔮 사주레이더</h1>
+<p>생년월일시만 넣으면 사주팔자·오늘의 운세·궁합을 바로 확인하세요.</p>
+<p class="muted">가입 없이 무료 · 입력한 생년월일은 서버로 보내지 않고 이 브라우저 안에서만 계산합니다.</p>
+<p id="todayLine" class="today-line">오늘 일진을 계산 중…</p></div>
+<button id="themeBtn" type="button">🌙 다크모드</button></header>
+<main>
+<section class="card" id="sajuCard"><h2>내 사주팔자 무료로 보기</h2>
+<p class="muted">양력 생년월일시를 입력하세요. 연주·월주는 입춘과 절기(태양 황경)를 기준으로 계산합니다.</p>
+<form id="sajuForm" class="form-grid">
+<label>생년월일 <input type="date" id="birthDate" required min="1900-01-01" max="2100-12-31"></label>
+<label>태어난 시간 <input type="time" id="birthTime" value="12:00"></label>
+<label class="check"><input type="checkbox" id="timeUnknown"> 태어난 시간 모름</label>
+<label>성별 (대운 계산용) <select id="gender"><option value="">선택 안 함</option><option value="male">남성</option><option value="female">여성</option></select></label>
+<button class="btn primary" type="submit">사주 보기</button>
+</form>
+<div id="sajuResult" aria-live="polite"></div>
+</section>
+
+<div class="adslot">광고 영역 (애드센스 승인 후 표시)</div>
+
+<section class="card"><h2>오늘의 운세</h2><div id="todayFortune"></div></section>
+
+<section class="card"><h2>띠별 오늘 운세</h2><p class="muted">오늘 일진 지지와 각 띠의 합·충 관계를 기준으로 정리했습니다.</p><div id="zodiacGrid" class="grid"></div></section>
+
+<section class="card" id="compatCard"><h2>궁합 보기</h2>
+<p class="muted">두 사람의 생년월일을 넣으면 일간 오행과 일지 관계를 중심으로 궁합을 계산합니다.</p>
+<form id="compatForm" class="form-grid">
+<label>첫 번째 사람 <input type="date" id="compatA" required min="1900-01-01" max="2100-12-31"></label>
+<label>두 번째 사람 <input type="date" id="compatB" required min="1900-01-01" max="2100-12-31"></label>
+<button class="btn primary" type="submit">궁합 보기</button></form>
+<div id="compatResult" aria-live="polite"></div></section>
+
+<section class="card"><h2>꿈해몽 검색</h2>
+<p class="muted">자주 찾는 꿈 키워드를 눌러보거나 직접 검색하세요.</p>
+<input id="dreamQ" type="search" placeholder="예: 돼지, 이빨, 물, 뱀" aria-label="꿈 키워드 검색">
+<div id="dreamChips" class="chips"></div><div id="dreamResult" aria-live="polite"></div></section>
+
+<section class="card"><h2>심화 풀이</h2>
+<p class="muted">기본 사주와 오늘 운세는 무료입니다. 아래 심화 풀이는 준비 중이며, 지금은 결제를 받지 않습니다.</p>
+<div class="grid">
+<article class="mini locked"><h3>올해 신년운세 심화</h3><p>월별 흐름과 분야별 조언을 길게 풀어드립니다.</p><button class="btn" type="button" data-soon>준비 중</button></article>
+<article class="mini locked"><h3>연애·재회 심화</h3><p>상대와의 관계 흐름과 시기별 포인트를 살펴봅니다.</p><button class="btn" type="button" data-soon>준비 중</button></article>
+<article class="mini locked"><h3>재물·직업 상담 연결</h3><p>전문 상담사와 연결하는 자리를 준비하고 있습니다.</p><button class="btn" type="button" data-soon>준비 중</button></article>
+</div></section>
+
+<aside class="coupang"><h2>행운을 부르는 생활용품</h2><p>새해 다이어리, 행운 소품 등을 쿠팡에서 확인해보세요.</p>
+<a class="btn" target="_blank" rel="noopener sponsored" href="https://www.coupang.com/np/search?q=%ED%96%89%EC%9A%B4+%EC%86%8C%ED%92%88&lptag=AF9746612">쿠팡에서 보기</a>
+<p class="muted small">이 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></aside>
+
+<section class="card"><h2>자주 묻는 질문</h2>
+<details><summary>사주팔자는 어떻게 계산하나요?</summary><p>연주는 입춘, 월주는 24절기 중 절입 시각(태양 황경)을 기준으로 정하고, 일주는 60갑자 순환, 시주는 태어난 시간의 2시간 구간으로 계산합니다. 진태양시(지역 경도) 보정은 적용하지 않으며, 밤 11시 이후 출생은 다음 날 일주로 계산합니다.</p></details>
+<details><summary>생년월일이 서버에 저장되나요?</summary><p>아니요. 모든 계산은 이 브라우저 안에서만 이루어지고, 입력값은 서버로 전송하거나 저장하지 않습니다.</p></details>
+<details><summary>태어난 시간을 모르면 어떻게 하나요?</summary><p>‘태어난 시간 모름’을 체크하면 시주를 빼고 연·월·일 세 기둥으로 풀이합니다.</p></details>
+<details><summary>운세를 믿어도 되나요?</summary><p>운세는 전통 명리 이론을 바탕으로 한 참고용 콘텐츠입니다. 건강·투자·진로 같은 중요한 결정은 현실의 정보와 전문가 상담을 근거로 판단하세요.</p></details>
+<details><summary>유료 풀이는 언제 열리나요?</summary><p>심화 풀이와 상담 연결은 준비 중입니다. 지금은 결제를 받지 않으며, 무료 콘텐츠만 제공합니다.</p></details>
+</section>
+</main>
+<footer><p><a href="about.html">소개</a> · <a href="contact.html">문의</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="terms.html">이용약관</a></p>
+<p class="muted">운세 풀이는 전통 명리 이론을 바탕으로 한 참고용 콘텐츠입니다. 중요한 결정은 본인의 판단과 현실의 정보를 근거로 하세요.</p></footer>
+<script src="assets/app.js"></script></body></html>
