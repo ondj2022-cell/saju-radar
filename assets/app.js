@@ -406,6 +406,102 @@ const GOD_ACTION={
  정인:{do:"어른·선배의 조언을 구하고 자격·공부 계획을 세우기 좋은 날입니다.",avoid:"남의 말에 기대어 내 결정을 미루지는 마세요."}};
 const ELEMENT_TRAIT=["성장·추진","열정·표현","안정·신뢰","결단·정리","지혜·유연"];
 
+
+/* ---------- 재미 요소: 행운 뽑기 · 사주 캐릭터 · 올해 키워드 · 띠별 순위 ---------- */
+const CHARACTERS=[
+ {emoji:"🌳",name:"큰나무 대장",title:"갑목(甲木)",trait:"곧게 뻗는 추진력으로 앞장서는 타입",strength:"목표가 분명하고 시작이 빠름",caution:"한 번 정하면 꺾기 어려우니 중간 점검을 챙기기",color:"#dcfce7",dark:"#14532d"},
+ {emoji:"🌸",name:"꽃길 산책자",title:"을목(乙木)",trait:"부드럽게 스며들어 분위기를 살리는 타입",strength:"눈치가 빠르고 적응이 유연함",caution:"남에게 맞추다 내 속도를 잃지 않기",color:"#fce7f3",dark:"#831843"},
+ {emoji:"☀️",name:"태양 방송국",title:"병화(丙火)",trait:"밝게 드러내고 주변을 끌어당기는 타입",strength:"표현이 솔직하고 존재감이 큼",caution:"열기가 과하면 말이 앞서니 한 박자 쉬기",color:"#fef3c7",dark:"#92400e"},
+ {emoji:"🕯️",name:"촛불 지킴이",title:"정화(丁火)",trait:"가까운 사람을 섬세하게 챙기는 타입",strength:"따뜻하고 디테일에 강함",caution:"혼자 속앓이하지 말고 마음을 꺼내 보이기",color:"#ffedd5",dark:"#9a3412"},
+ {emoji:"⛰️",name:"산처럼 든든이",title:"무토(戊土)",trait:"묵직하게 중심을 잡아주는 타입",strength:"믿음직하고 큰 그림을 봄",caution:"움직이기까지 오래 걸리니 작은 시작부터",color:"#fef9c3",dark:"#713f12"},
+ {emoji:"🌾",name:"알뜰 농부",title:"기토(己土)",trait:"포용하면서 실속을 챙기는 타입",strength:"꾸준하고 사람을 품는 힘이 있음",caution:"걱정을 쌓아두지 말고 나눠서 처리하기",color:"#ecfccb",dark:"#365314"},
+ {emoji:"⚔️",name:"결단 검사",title:"경금(庚金)",trait:"원칙대로 단호하게 정리하는 타입",strength:"결단력과 추진력이 강함",caution:"직설이 상처가 되지 않게 포장 한 겹",color:"#e5e7eb",dark:"#374151"},
+ {emoji:"💎",name:"보석 장인",title:"신금(辛金)",trait:"예민한 감각으로 완성도를 따지는 타입",strength:"섬세하고 미적 감각이 좋음",caution:"완벽주의에 지치지 않게 80점에서 내보내기",color:"#e0e7ff",dark:"#3730a3"},
+ {emoji:"🌊",name:"큰강 항해사",title:"임수(壬水)",trait:"흐름을 읽고 크게 움직이는 타입",strength:"지혜롭고 판을 넓게 봄",caution:"흐름에 맡기다 마감을 놓치지 않기",color:"#dbeafe",dark:"#1e3a8a"},
+ {emoji:"🌧️",name:"이슬비 요정",title:"계수(癸水)",trait:"조용히 스며들어 주변을 돕는 타입",strength:"공감력과 관찰력이 뛰어남",caution:"내 필요를 뒤로 미루지 말고 말하기",color:"#cffafe",dark:"#155e75"}];
+function characterFor(stem){return CHARACTERS[((stem%10)+10)%10];}
+const LUCKY_CARDS=[
+ ["작은 시작이 큰 문을 여는 날","미뤄둔 일 하나만 10분 해보세요."],
+ ["귀인이 스쳐 지나가는 날","고마운 사람에게 먼저 안부를 건네보세요."],
+ ["정리하면 돈이 보이는 날","지갑과 구독 목록을 한 번 점검해보세요."],
+ ["말 한마디가 행운이 되는 날","칭찬은 구체적으로, 부탁은 짧게 해보세요."],
+ ["몸이 먼저 아는 날","가벼운 산책으로 머리를 비워보세요."],
+ ["기다림이 답이 되는 날","급한 결정은 내일 아침으로 미뤄보세요."],
+ ["새로운 맛이 기분을 바꾸는 날","안 가본 가게나 메뉴에 도전해보세요."],
+ ["기록이 행운을 부르는 날","오늘 좋았던 일 세 가지를 적어보세요."],
+ ["웃음이 복을 부르는 날","재밌는 영상 하나를 친구와 나눠보세요."],
+ ["천천히 가도 도착하는 날","속도보다 방향을 먼저 확인해보세요."],
+ ["숨은 기회가 보이는 날","안 읽은 메일과 알림을 정리해보세요."],
+ ["내 편이 늘어나는 날","도움을 청하는 것도 실력이에요."],
+ ["집중이 빛나는 날","휴대폰을 멀리 두고 한 가지만 해보세요."],
+ ["가벼운 지출이 기분 전환이 되는 날","작은 선물 하나로 나를 챙겨보세요."],
+ ["배움이 행운이 되는 날","궁금했던 것 하나를 검색해 끝까지 읽어보세요."],
+ ["마음 정리가 필요한 날","서랍 하나만 비워도 머리가 맑아져요."],
+ ["용기 내면 열리는 날","망설이던 연락을 오늘 해보세요."],
+ ["휴식이 재충전이 되는 날","일찍 자는 것도 오늘의 성과예요."],
+ ["숫자가 힌트가 되는 날","행운의 숫자를 작은 선택에 써보세요."],
+ ["색깔이 기분을 올리는 날","행운의 색상을 옷이나 소품에 얹어보세요."],
+ ["방향을 바꾸면 보이는 날","늘 가던 길 말고 다른 길로 가보세요."],
+ ["감사하면 커지는 날","당연했던 것 하나에 감사해보세요."],
+ ["마무리가 빛나는 날","끝맺지 못한 일 하나를 닫아보세요."],
+ ["오늘은 내 페이스가 정답인 날","남과 비교하지 말고 어제의 나와 비교해보세요."]];
+const LUCKY_COLORS=["초록","빨강","노랑","흰색","검정","파랑","보라","분홍","주황","하늘색"];
+const LUCKY_DIRS=["동쪽","남쪽","서쪽","북쪽","동남쪽","서북쪽","남서쪽","북동쪽"];
+function luckyCardFor(dateStr,drawIndex,seedExtra){
+  const n=drawIndex||0, extra=seedExtra||"";
+  const base=dateStr+"|lucky|"+extra+"|"+n;
+  const idx=seededScore(base,0,LUCKY_CARDS.length-1);
+  return {phrase:LUCKY_CARDS[idx][0],tip:LUCKY_CARDS[idx][1],
+    number:seededScore(base+"num",1,45),
+    color:LUCKY_COLORS[seededScore(base+"col",0,LUCKY_COLORS.length-1)],
+    dir:LUCKY_DIRS[seededScore(base+"dir",0,LUCKY_DIRS.length-1)],
+    grade:["🍀 행운","✨ 반짝 행운","🌟 대박 기운","💫 소소한 행운"][seededScore(base+"grade",0,3)]};
+}
+const YEAR_KEYWORDS=[
+ ["도약","쌓아둔 준비가 밖으로 드러나는 해예요. 기회를 미루지 말고 손을 들어보세요."],
+ ["정리","버릴 것을 버려야 새것이 들어와요. 관계·물건·일정을 가볍게 해보세요."],
+ ["확장","활동 반경을 넓히기 좋은 해예요. 새 모임과 새 시장을 두드려보세요."],
+ ["내실","겉보다 속을 다지는 해예요. 자격·저축·건강 같은 기본기가 자산이 돼요."],
+ ["만남","사람이 기회를 데려오는 해예요. 소개와 모임을 가볍게 여기지 마세요."],
+ ["전환","방향을 바꾸기 좋은 해예요. 오래 붙든 방식 하나를 바꿔보세요."],
+ ["결실","노력의 수확이 눈에 보이는 해예요. 성과는 기록하고 나눠보세요."],
+ ["학습","배운 것이 돈과 기회가 되는 해예요. 한 분야를 깊게 파보세요."],
+ ["회복","몸과 마음을 돌보는 해예요. 쉬는 것도 계획에 넣어보세요."],
+ ["도전","안 해본 일에 손대기 좋은 해예요. 작게 시작해 크게 배우세요."],
+ ["신뢰","약속을 지키는 모습이 평판이 되는 해예요. 꾸준함이 무기예요."],
+ ["재물","돈의 흐름을 설계하기 좋은 해예요. 수입원 하나를 더 만들어보세요."],
+ ["표현","내 생각을 밖으로 꺼내는 해예요. 글·영상·발표로 나를 알려보세요."],
+ ["집중","한 가지를 깊게 파는 해예요. 벌인 일을 줄이면 속도가 붙어요."],
+ ["여유","속도를 늦추면 보이는 게 많아요. 일정에 빈칸을 만들어보세요."],
+ ["용기","망설이던 결정을 내리기 좋은 해예요. 완벽한 때보다 지금이 나아요."],
+ ["연결","끊겼던 인연과 기회가 이어지는 해예요. 먼저 연락해보세요."],
+ ["성장","실력이 눈에 띄게 느는 해예요. 피드백을 두려워하지 마세요."],
+ ["안정","생활의 바닥을 단단히 하는 해예요. 고정지출부터 점검해보세요."],
+ ["발견","숨은 재능을 찾는 해예요. 취미 하나를 진지하게 해보세요."],
+ ["협력","혼자보다 함께가 빠른 해예요. 역할만 분명히 나누세요."],
+ ["마무리","끝맺음이 다음 시작을 여는 해예요. 미뤄둔 일을 닫아보세요."],
+ ["새출발","새 판을 짜기 좋은 해예요. 첫 단추를 오늘 채워보세요."],
+ ["균형","일과 쉼의 저울을 맞추는 해예요. 한쪽으로 기울지 않게 보세요."]];
+function yearKeywordFor(year,drawIndex,seedExtra){
+  const n=drawIndex||0, extra=seedExtra||"";
+  const base=year+"|yearkw|"+extra+"|"+n;
+  const idx=seededScore(base,0,YEAR_KEYWORDS.length-1);
+  return {keyword:YEAR_KEYWORDS[idx][0],text:YEAR_KEYWORDS[idx][1],year};
+}
+function zodiacRanking(dateStr){
+  const [y,m,d]=dateStr.split("-").map(Number);
+  const idx=dayIndex(y,m,d); const tp=pillar(idx%10,idx%12);
+  const rows=BRANCHES.map((b,i)=>{
+    const rel=branchRelation(i,tp.branch);
+    const score=Math.max(35,Math.min(98,70+rel.score+seededScore(dateStr+"zodiac"+i,-8,8)));
+    const text=rel.score>=12?"귀인의 도움이나 좋은 소식이 기대되는 날입니다.":rel.score<0?"일정과 문서 점검에 여유를 두는 편이 좋습니다.":"평소 리듬을 지키면 무난하게 흘러가는 날입니다.";
+    return {branch:i,branchName:b,animal:ANIMALS[i],score,rel,text};
+  });
+  rows.sort((a,b)=>b.score-a.score||b.rel.score-a.rel.score||a.branch-b.branch);
+  rows.forEach((r,i)=>{r.rank=i+1;});
+  return {todayPillar:tp,rows};
+}
+
 /* ---------- UI ---------- */
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -631,8 +727,15 @@ function renderSaju(){
   lastResult={saju,fortune,keyword,dateVal,unknown,cal,leap,gender,time:timeVal};
   const items=buildResultItems(saju,{y,m,d,hour},gender,fortune,keyword,counts,{dateVal,solarNote,unknown,timeVal});
   const itemById={}; items.forEach(it=>{itemById[it.id]=it;});
+  const ch=characterFor(saju.day.stem);
   $("sajuResult").innerHTML=`
   <div class="result-head">
+    <div class="char-card" style="--char-bg:${ch.color};--char-dark:${ch.dark}">
+      <div class="char-emoji" aria-hidden="true">${ch.emoji}</div>
+      <div><p class="char-name">내 사주 캐릭터 · ${ch.name}</p>
+      <p class="char-title">${ch.title} 일간 — ${ch.trait}</p>
+      <p class="char-desc"><b>강점</b> ${ch.strength}<br><b>조심할 점</b> ${ch.caution}</p></div>
+    </div>
     <p class="summary-key">${esc(keyword)}</p>
     <p class="muted">${esc(dateVal)}${esc(solarNote)}${unknown?" (시간 모름)":" "+esc(timeVal)} · ${ANIMALS[saju.year.branch]}띠 · 오늘 운세 ${fortune.total}점</p>
     <p class="toc-hint">궁금한 제목에서 <b>요약</b>이나 <b>심화풀이</b>를 눌러보세요. 처음에는 전부 접혀 있고, 같은 버튼을 다시 누르면 접힙니다. 전부 무료입니다.</p>
@@ -669,13 +772,13 @@ function renderSaju(){
     });
   });
   $("shareBtn").addEventListener("click",async()=>{
-    const text=`내 사주팔자: ${saju.year.name}년 ${saju.month.name}월 ${saju.day.name}일${saju.time?" "+saju.time.name+"시":""} · 오늘 운세 ${fortune.total}점 (사주레이더)`;
+    const text=`내 사주 캐릭터는 ${ch.emoji} ${ch.name}(${ch.title})! 내 사주팔자: ${saju.year.name}년 ${saju.month.name}월 ${saju.day.name}일${saju.time?" "+saju.time.name+"시":""} · 오늘 운세 ${fortune.total}점 (사주레이더)`;
     try{
       if(navigator.share){await navigator.share({title:"사주레이더",text,url:location.href});}
       else{await navigator.clipboard.writeText(text+" "+location.href);$("shareBtn").textContent="복사됐어요";}
     }catch(e){/* 사용자가 취소한 경우 */}
   });
-  const resultText=`내 사주팔자: ${saju.year.name}년 ${saju.month.name}월 ${saju.day.name}일${saju.time?" "+saju.time.name+"시":""} · ${keyword} · 오늘 운세 ${fortune.total}점 (사주레이더)`;
+  const resultText=`내 사주 캐릭터는 ${ch.emoji} ${ch.name}(${ch.title})! 내 사주팔자: ${saju.year.name}년 ${saju.month.name}월 ${saju.day.name}일${saju.time?" "+saju.time.name+"시":""} · ${keyword} · 오늘 운세 ${fortune.total}점 (사주레이더)`;
   $("copyBtn").addEventListener("click",async()=>{
     try{await navigator.clipboard.writeText(resultText+" "+location.href);$("copyBtn").textContent="복사됐어요";}
     catch(e){$("copyBtn").textContent="복사 실패 — 공유 버튼을 써보세요";}
@@ -703,6 +806,9 @@ function downloadResultImage(saju,fortune,keyword){
   x.fillText(`${saju.year.name}년 ${saju.month.name}월 ${saju.day.name}일${saju.time?" "+saju.time.name+"시":""}`,540,380);
   x.font="500 40px sans-serif";x.fillStyle="#c9b8ee";
   x.fillText(keyword,540,470);
+  const ch=characterFor(saju.day.stem);
+  x.font="700 44px sans-serif";x.fillStyle="#f1eafd";
+  x.fillText(`내 캐릭터 ${ch.emoji} ${ch.name}`,540,540);
   x.fillStyle="#fbbf24";x.font="800 120px sans-serif";
   x.fillText(`오늘 운세 ${fortune.total}점`,540,640);
   x.fillStyle="#f1eafd";x.font="500 40px sans-serif";
@@ -731,12 +837,15 @@ function renderToday(){
     <p><a class="btn primary" href="#sajuCard">내 오늘 운세 보기</a></p>`;
   }
   if($("zodiacGrid")){
-    $("zodiacGrid").innerHTML=BRANCHES.map((b,i)=>{
-      const rel=branchRelation(i,tp.branch);
-      const score=Math.max(35,Math.min(98,70+rel.score+seededScore(t+"zodiac"+i,-8,8)));
-      const text=rel.score>=12?"귀인의 도움이나 좋은 소식이 기대되는 날입니다.":rel.score<0?"일정과 문서 점검에 여유를 두는 편이 좋습니다.":"평소 리듬을 지키면 무난하게 흘러가는 날입니다.";
-      return `<article class="mini"><h3>${ANIMALS[i]}띠 (${b})</h3><div class="score">${score}점</div><p>${text}</p><p class="muted small">오늘 일진과의 관계: ${rel.label}</p></article>`;
-    }).join("");
+    const rank=zodiacRanking(t);
+    const medals=["🥇","🥈","🥉"];
+    $("zodiacGrid").innerHTML=`<ol class="rank-list">${rank.rows.map(r=>`
+      <li class="rank-row${r.rank<=3?" rank-top":""}">
+        <span class="rank-num">${medals[r.rank-1]||r.rank+"위"}</span>
+        <span class="rank-animal"><b>${r.animal}띠</b> <span class="muted small">${r.branchName}(${BRANCH_HANJA[r.branch]}) · ${r.rel.label}</span><br><span class="rank-text">${r.text}</span></span>
+        <span class="rank-bar-wrap"><span class="rank-bar"><i style="width:${r.score}%"></i></span><b>${r.score}점</b></span>
+      </li>`).join("")}</ol>
+      <p class="muted small">오늘 일진 ${rank.todayPillar.name}(${rank.todayPillar.hanja})일 기준입니다. 내 띠 순위를 친구와 비교해보세요.</p>`;
   }
 }
 function renderCompat(){
@@ -755,6 +864,57 @@ function renderDream(q){
     ?found.map(([k,v])=>`<article class="mini" style="margin-top:10px"><h3>${esc(k)} 꿈</h3><p>${v}</p></article>`).join("")
     :`<p class="muted">‘${esc(q)}’에 대한 풀이가 아직 없습니다. 아래 키워드 중에서 골라보세요.</p>`;
 }
+
+function flipDraw(flipId,backId,html){
+  const flip=$(flipId), back=$(backId); if(!flip||!back) return;
+  flip.classList.remove("flipped");
+  // 강제 리플로우로 애니메이션 재시작 (다시 뽑기 때도 뒤집히게)
+  void flip.offsetWidth;
+  back.innerHTML=html;
+  requestAnimationFrame(()=>flip.classList.add("flipped"));
+}
+function initFun(){
+  const luckyBtn=$("luckyBtn"), luckyAgain=$("luckyAgain");
+  const yearBtn=$("yearBtn"), yearAgain=$("yearAgain");
+  let luckyCount=0, yearCount=0;
+  function seedExtra(){return lastResult?lastResult.saju.day.name:"guest";}
+  function drawLucky(again){
+    if(again) luckyCount++; 
+    const c=luckyCardFor(todayStr(),luckyCount,seedExtra());
+    flipDraw("luckyFlip","luckyBack",`<span class="flip-grade">${c.grade}</span><b class="flip-phrase">${esc(c.phrase)}</b><span>${esc(c.tip)}</span><span class="flip-lucky">숫자 ${c.number} · ${c.color} · ${c.dir}</span>`);
+    if(luckyBtn) luckyBtn.textContent="오늘의 행운 카드";
+    if(luckyAgain) luckyAgain.hidden=false;
+    const note=$("luckyNote");
+    if(note) note.textContent=luckyCount===0?"오늘 날짜 기준으로 정해진 카드예요. 다시 뽑기는 재미용이에요.":`다시 뽑기 ${luckyCount}번째 카드예요. 첫 카드가 오늘의 행운이에요.`;
+  }
+  function drawYear(again){
+    if(again) yearCount++;
+    const y=new Date().getFullYear();
+    const k=yearKeywordFor(y,yearCount,seedExtra());
+    flipDraw("yearFlip","yearBack",`<span class="flip-grade">${y}년 키워드</span><b class="flip-keyword">${esc(k.keyword)}</b><span>${esc(k.text)}</span>`);
+    if(yearBtn) yearBtn.textContent="올해 키워드 카드";
+    if(yearAgain) yearAgain.hidden=false;
+    const note=$("yearNote");
+    if(note) note.textContent=lastResult?`내 일간 ${STEMS[lastResult.saju.day.stem]}${ELEMENTS[stemElement(lastResult.saju.day.stem)]} 기준으로 뽑았어요.`:"사주를 입력한 뒤 뽑으면 내 일간 기준으로 나와요.";
+  }
+  if(luckyBtn) luckyBtn.addEventListener("click",()=>drawLucky(false));
+  if(luckyAgain) luckyAgain.addEventListener("click",()=>drawLucky(true));
+  if(yearBtn) yearBtn.addEventListener("click",()=>drawYear(false));
+  if(yearAgain) yearAgain.addEventListener("click",()=>drawYear(true));
+  const flipL=$("luckyFlip"), flipY=$("yearFlip");
+  if(flipL) flipL.addEventListener("click",()=>drawLucky(luckyCount>0||flipL.classList.contains("flipped")));
+  if(flipY) flipY.addEventListener("click",()=>drawYear(yearCount>0||flipY.classList.contains("flipped")));
+  const prev=$("characterPreview");
+  if(prev){
+    prev.innerHTML=`<h3>일간 캐릭터 10종 미리보기</h3><p class="muted small">사주를 입력하면 내 일간 캐릭터가 결과 맨 위에 크게 나와요. 눌러서 어떤 타입인지 구경해보세요.</p>
+    <div class="char-grid">${CHARACTERS.map((c,i)=>`<button type="button" class="char-chip" data-char="${i}" style="--char-bg:${c.color};--char-dark:${c.dark}"><span class="char-chip-emoji">${c.emoji}</span><b>${c.name}</b><span>${c.title}</span></button>`).join("")}</div>
+    <div id="charDetail" aria-live="polite"></div>`;
+    prev.querySelectorAll("[data-char]").forEach(btn=>btn.addEventListener("click",()=>{
+      const c=CHARACTERS[Number(btn.dataset.char)];
+      $("charDetail").innerHTML=`<div class="char-card" style="--char-bg:${c.color};--char-dark:${c.dark}"><div class="char-emoji">${c.emoji}</div><div><p class="char-name">${c.name}</p><p class="char-title">${c.title} 일간 — ${c.trait}</p><p class="char-desc"><b>강점</b> ${c.strength}<br><b>조심할 점</b> ${c.caution}</p></div></div>`;
+    }));
+  }
+}
 function init(){
   const saved=localStorage.getItem("sajuRadar.theme");
   if(saved) document.documentElement.dataset.theme=saved;
@@ -765,6 +925,7 @@ function init(){
     document.documentElement.dataset.theme=next; localStorage.setItem("sajuRadar.theme",next);
   });
   renderToday();
+  initFun();
   const calSel=$("calendar"), leapBox=$("leapMonth"), timeBox=$("birthTime"), unkBox=$("timeUnknown");
   if(calSel&&leapBox) calSel.addEventListener("change",()=>{leapBox.disabled=calSel.value!=="lunar";if(leapBox.disabled)leapBox.checked=false;});
   if(unkBox&&timeBox) unkBox.addEventListener("change",()=>{timeBox.disabled=unkBox.checked;});
@@ -792,5 +953,5 @@ function init(){
 }
 if(typeof document!=="undefined") document.addEventListener("DOMContentLoaded",init);
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={lunarToSolar,GOD_ACTION,calcSaju,tenGod,elementCounts,fortuneFor,compatibility,searchDream,DREAMS,sunLongitude,dayIndex,daeun,periodFortune,solarTermDistanceDays,deepFortune,tenGodCounts,dohwaInfo,monthPillarsOf,yearPillarOf,buildResultItems,tocItemHtml};
+  module.exports={lunarToSolar,GOD_ACTION,calcSaju,tenGod,elementCounts,fortuneFor,compatibility,searchDream,DREAMS,sunLongitude,dayIndex,daeun,periodFortune,solarTermDistanceDays,deepFortune,tenGodCounts,dohwaInfo,monthPillarsOf,yearPillarOf,buildResultItems,tocItemHtml,CHARACTERS,characterFor,luckyCardFor,yearKeywordFor,zodiacRanking,LUCKY_CARDS,YEAR_KEYWORDS};
 }
