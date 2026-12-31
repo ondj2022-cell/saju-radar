@@ -419,7 +419,8 @@ const CHARACTERS=[
  {emoji:"💎",name:"보석 장인",title:"신금(辛金)",trait:"예민한 감각으로 완성도를 따지는 타입",strength:"섬세하고 미적 감각이 좋음",caution:"완벽주의에 지치지 않게 80점에서 내보내기",color:"#e0e7ff",dark:"#3730a3"},
  {emoji:"🌊",name:"큰강 항해사",title:"임수(壬水)",trait:"흐름을 읽고 크게 움직이는 타입",strength:"지혜롭고 판을 넓게 봄",caution:"흐름에 맡기다 마감을 놓치지 않기",color:"#dbeafe",dark:"#1e3a8a"},
  {emoji:"🌧️",name:"이슬비 요정",title:"계수(癸水)",trait:"조용히 스며들어 주변을 돕는 타입",strength:"공감력과 관찰력이 뛰어남",caution:"내 필요를 뒤로 미루지 말고 말하기",color:"#cffafe",dark:"#155e75"}];
-function characterFor(stem){return CHARACTERS[((stem%10)+10)%10];}
+function characterFor(stem){const i=((stem%10)+10)%10;return {...CHARACTERS[i],index:i,img:"assets/img/char-"+i+".svg"};}
+function elementImg(i,cls){return `<img class="${cls||"element-icon"}" src="assets/img/element-${i}.svg" alt="${ELEMENTS[i]}(${ELEMENT_HANJA[i]})" loading="lazy" decoding="async">`;}
 const LUCKY_CARDS=[
  ["작은 시작이 큰 문을 여는 날","미뤄둔 일 하나만 10분 해보세요."],
  ["귀인이 스쳐 지나가는 날","고마운 사람에게 먼저 안부를 건네보세요."],
@@ -532,6 +533,105 @@ function elementBalanceText(counts){
   return {strongIdx,weakIdx,zero,
     text:`오행 개수는 목 ${counts[0]} · 화 ${counts[1]} · 토 ${counts[2]} · 금 ${counts[3]} · 수 ${counts[4]}입니다. 가장 많은 ${ELEMENTS[strongIdx]}(${ELEMENT_TRAIT[strongIdx]}) 기운이 평소 행동의 기본값이 되기 쉽고, 상대적으로 적은 ${ELEMENTS[weakIdx]} 기운은 의식해서 채울 때 균형이 좋아집니다.${zero.length?` 특히 ${zero.join("·")} 기운이 비어 있어, 그 영역의 생활 습관을 작게라도 만드는 것이 보완법으로 자주 거론됩니다.`:" 비어 있는 오행이 없어 상황에 따라 기운을 바꿔 쓰기 비교적 수월한 구성입니다."}`};
 }
+
+/* ---------- 이름 풀이 (성명학 간이 방식, 독자 작성) ----------
+   사주팔자는 생년월일시로 정해지고 이름은 원래 사주에 들어가지 않습니다.
+   이름 풀이는 성명학이라는 별도 분야로, 여기서는 한글 초성의 발음오행과
+   자모 획수를 합산하는 간이 방식으로 재미 삼아 봅니다. */
+const CHOSEONG=["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+const JUNGSEONG=["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
+const JONGSEONG=["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+/* 발음오행: 아음(ㄱㅋ)=목, 설음(ㄴㄷㄹㅌ)=화, 순음(ㅁㅂㅍ)=토, 치음(ㅅㅈㅊ)=금, 후음(ㅇㅎ)=수 */
+const CHO_ELEMENT=[0,0,1,1,1,1,2,2,2,3,3,4,3,3,3,0,1,2,4];
+const CHO_STROKES=[1,2,1,2,4,3,3,4,8,2,4,1,2,4,3,2,3,4,3];
+const JUNG_STROKES=[2,3,3,4,2,3,3,4,2,4,5,3,3,2,4,5,3,3,1,2,1];
+const JONG_STROKES=[0,1,2,3,1,3,4,2,3,4,6,6,5,6,7,5,3,4,6,2,4,1,2,3,2,3,4,3];
+const NAME_ELEMENT_TEXT=[
+ {trait:"성장·추진",text:"새싹이 뻗어 오르는 목 기운이라, 이름을 부를 때마다 시작하고 넓히는 이미지가 실린다고 봅니다. 도전과 배움의 장면에서 이름의 결이 살아나기 쉽습니다."},
+ {trait:"열정·표현",text:"불꽃처럼 드러나는 화 기운이라, 이름을 부를 때마다 밝고 존재감 있는 인상이 실린다고 봅니다. 발표·홍보·사람 앞에 서는 장면에서 이름의 결이 살아나기 쉽습니다."},
+ {trait:"안정·신뢰",text:"흙처럼 품는 토 기운이라, 이름을 부를 때마다 든든하고 믿음직한 인상이 실린다고 봅니다. 약속을 지키고 중심을 잡는 장면에서 이름의 결이 살아나기 쉽습니다."},
+ {trait:"결단·정리",text:"쇠처럼 단단한 금 기운이라, 이름을 부를 때마다 또렷하고 야무진 인상이 실린다고 봅니다. 기준을 세우고 정리하는 장면에서 이름의 결이 살아나기 쉽습니다."},
+ {trait:"지혜·유연",text:"물처럼 흐르는 수 기운이라, 이름을 부를 때마다 부드럽고 지혜로운 인상이 실린다고 봅니다. 듣고 조율하고 깊이 파고드는 장면에서 이름의 결이 살아나기 쉽습니다."}];
+function decomposeHangul(ch){
+  const code=ch.charCodeAt(0)-0xAC00;
+  if(code<0||code>11171) return null;
+  const cho=Math.floor(code/588), jung=Math.floor((code%588)/28), jong=code%28;
+  return {char:ch,cho,jung,jong,choChar:CHOSEONG[cho],jungChar:JUNGSEONG[jung],jongChar:JONGSEONG[jong],
+    element:CHO_ELEMENT[cho],
+    strokes:CHO_STROKES[cho]+JUNG_STROKES[jung]+JONG_STROKES[jong]};
+}
+function elementRelation(a,b){
+  if(a===b) return {label:"같은 기운",score:1,text:"같은 오행이 이어져 결이 한 방향으로 또렷해집니다."};
+  if((a+1)%5===b) return {label:"상생",score:2,text:"앞 글자가 뒷 글자를 살려주는 상생 흐름입니다."};
+  if((b+1)%5===a) return {label:"역생",score:1,text:"뒷 글자가 앞 글자를 받쳐주는 흐름입니다."};
+  if((a+2)%5===b) return {label:"상극",score:-1,text:"앞 글자가 뒷 글자를 누르는 상극 흐름이라, 부를 때 긴장감이 실릴 수 있다고 봅니다."};
+  return {label:"역극",score:0,text:"뒷 글자가 앞 글자를 견제하는 흐름이라, 균형을 잡으려는 결이 생긴다고 봅니다."};
+}
+function nameFortune(rawName,sajuCounts){
+  const name=String(rawName||"").replace(/\s+/g,"").trim();
+  const syllables=[...name].map(decomposeHangul).filter(Boolean);
+  if(!syllables.length) return null;
+  const counts=[0,0,0,0,0];
+  syllables.forEach(x=>{counts[x.element]++;});
+  const totalStrokes=syllables.reduce((a,x)=>a+x.strokes,0);
+  const lastDigit=totalStrokes%10;
+  const strokeElement=[4,0,0,1,1,2,2,3,3,4][lastDigit]; /* 수리오행: 1·2목 3·4화 5·6토 7·8금 9·0수 */
+  const relations=[];
+  for(let i=0;i<syllables.length-1;i++){
+    relations.push({from:syllables[i].char,to:syllables[i+1].char,...elementRelation(syllables[i].element,syllables[i+1].element)});
+  }
+  const flowScore=relations.reduce((a,r)=>a+r.score,0);
+  const mainElement=counts.indexOf(Math.max(...counts));
+  const mainElements=counts.map((c,i)=>c===Math.max(...counts)?i:null).filter(v=>v!==null);
+  const missing=counts.map((c,i)=>c===0?i:null).filter(v=>v!==null);
+  const withBatchim=syllables.filter(x=>x.jong>0).length;
+  const brightVowels=syllables.filter(x=>[0,2,8,12].includes(x.jung)).length; /* ㅏㅑㅗㅛ 양성모음 */
+  let sajuLink=null;
+  if(sajuCounts){
+    const weak=sajuCounts.indexOf(Math.min(...sajuCounts));
+    const strong=sajuCounts.indexOf(Math.max(...sajuCounts));
+    sajuLink={weak,strong,
+      fillsWeak:counts[weak]>0,
+      overlapsStrong:counts[strong]>0,
+      text:counts[weak]>0
+        ?`사주에서 상대적으로 적은 ${ELEMENTS[weak]}(${ELEMENT_TRAIT[weak]}) 기운이 이름의 발음오행에 들어 있어, 이름을 자주 불릴수록 부족한 결을 일상에서 채우는 모양새라고 읽을 수 있습니다.`
+        :`사주에서 상대적으로 적은 ${ELEMENTS[weak]}(${ELEMENT_TRAIT[weak]}) 기운은 이름 발음오행에 직접 들어 있지 않습니다. 그 영역은 생활 습관으로 채우는 편이 더 확실합니다.`};
+  }
+  return {name,syllables,counts,totalStrokes,lastDigit,strokeElement,relations,flowScore,
+    mainElement,mainElements,missing,withBatchim,brightVowels,sajuLink};
+}
+function nameItemHtml(nf){
+  if(!nf){
+    return {id:"name",icon:"🏷️",img:"icon-name.svg",title:"이름 풀이",score:"이름 입력 시",
+      summary:`<p class="toc-lead">이름을 입력하면 이름 풀이가 열립니다.</p><p>사주팔자는 생년월일시로 정해지고, 이름은 원래 사주에 들어가지 않습니다. 이름 풀이는 성명학이라는 별도 분야예요. 위 입력에서 이름을 넣고 다시 사주를 보세요. 이름은 필수가 아니고, 서버로 보내지 않고 이 브라우저 안에서만 처리합니다.</p>`,
+      deep:paras([
+        `<b>이름은 원래 사주에 들어가나요?</b> 아니요. 사주팔자는 태어난 연·월·일·시 네 기둥으로 정해지고, 이름은 그 안에 들어가지 않습니다. 이름을 보는 분야는 성명학으로 따로 있습니다. 그래서 사주 풀이와 이름 풀이는 서로 다른 지도를 겹쳐 보는 재미로 즐기면 됩니다.`,
+        `<b>여기서 보는 방식.</b> 한글 이름의 첫소리(초성)를 발음오행으로 나누고, 자모 획수를 합산해 수리오행을 봅니다. 글자 사이 오행이 서로 살려주는지(상생), 누르는지(상극)도 함께 봅니다. 한자 이름은 한자 획수와 자원오행까지 봐야 해서, 이 간이 방식과는 결과가 달라질 수 있습니다.`,
+        `<b>보는 방법.</b> 위 입력 폼의 '이름 (선택)' 칸에 이름을 넣고 다시 '사주 보기'를 누르면 이 목차에 글자별 풀이가 생성됩니다. 이름은 입력하지 않아도 사주 풀이는 전부 볼 수 있고, 입력한 이름은 서버로 전송하지 않으며 이 브라우저 안에서만 처리합니다.`
+      ])+`<p><a class="btn primary" href="#sajuCard">이름 입력하러 가기</a></p>`};
+  }
+  const rows=nf.syllables.map(x=>`<tr><td><b>${esc(x.char)}</b></td><td>${x.choChar}</td><td>${elementImg(x.element,"element-icon small")} ${ELEMENTS[x.element]}(${ELEMENT_HANJA[x.element]})</td><td>${x.strokes}획</td><td>${x.jong?`받침 ${x.jongChar}`:"받침 없음"}</td></tr>`).join("");
+  const bars=ELEMENTS.map((e,i)=>`<div class="bar-row"><span>${elementImg(i,"element-icon small")} ${e}</span><span class="bar"><i style="width:${nf.counts[i]/Math.max(...nf.counts,1)*100}%"></i></span><span>${nf.counts[i]}</span></div>`).join("");
+  const relText=nf.relations.length
+    ? nf.relations.map(r=>`${r.from}(${ELEMENTS[nf.syllables.find(x=>x.char===r.from).element]}) → ${r.to}(${ELEMENTS[nf.syllables.find(x=>x.char===r.to).element]}) ${r.label}`).join(" · ")
+    : "한 글자 이름이라 글자 사이 흐름은 없습니다.";
+  const surnameNote=nf.syllables.length>=3
+    ? `보통 첫 글자를 성, 나머지를 이름으로 보고 읽습니다. 성 ${nf.syllables[0].char}의 ${ELEMENTS[nf.syllables[0].element]} 기운 위에 이름 글자들의 기운이 얹히는 구조입니다. 복성이거나 이름만 입력했다면 그만큼 감안해서 보세요.`
+    : nf.syllables.length===2
+      ? "두 글자라 성+이름인지 이름만인지에 따라 읽는 법이 달라집니다. 여기서는 두 글자의 흐름 자체를 중심으로 봅니다."
+      : "한 글자 이름이라 그 글자의 기운이 이름 전체의 인상을 정합니다.";
+  return {id:"name",icon:"🏷️",img:"icon-name.svg",title:"이름 풀이",score:nf.mainElements.map(i=>ELEMENTS[i]).join("·")+" 기운 · "+nf.totalStrokes+"획",
+    summary:`<p class="toc-lead">${esc(nf.name)} — ${nf.mainElements.map(i=>ELEMENTS[i]).join("·")} 기운이 앞에 서는 이름</p><p>초성 발음오행은 ${nf.syllables.map(x=>`${x.char}=${ELEMENTS[x.element]}`).join(" · ")}이고, 자모 획수 합은 ${nf.totalStrokes}획(수리오행 ${ELEMENTS[nf.strokeElement]})입니다. 이름은 사주와 별개인 성명학으로 재미 삼아 보세요.</p>`,
+    deep:paras([
+      `<b>먼저 알아둘 것.</b> 사주팔자는 생년월일시로 정해지고 이름은 원래 사주에 들어가지 않습니다. 이름 풀이는 성명학이라는 별도 분야로, 여기서는 한글 초성의 발음오행(아음 ㄱㅋ=목, 설음 ㄴㄷㄹㅌ=화, 순음 ㅁㅂㅍ=토, 치음 ㅅㅈㅊ=금, 후음 ㅇㅎ=수)과 자모 획수 합산으로 보는 간이 방식입니다. 한자 이름은 한자 획수와 자원오행까지 봐야 해서 결과가 달라질 수 있습니다.`,
+      `<b>${esc(nf.name)}의 대표 기운 — ${nf.mainElements.map(i=>ELEMENTS[i]+"("+ELEMENT_HANJA[i]+")").join(" · ")}.</b> ${nf.mainElements.map(i=>NAME_ELEMENT_TEXT[i].text).join(" ")} ${surnameNote}`,
+      `<b>글자 사이 흐름.</b> ${relText}. ${nf.relations.length?nf.relations.map(r=>r.text).join(" "):""} ${nf.flowScore>=2?"전체적으로 서로 살려주는 흐름이 강해, 이름을 부를 때 이어지는 리듬이 부드럽다고 읽습니다.":nf.flowScore<0?"누르는 흐름이 섞여 있어, 이름에 긴장감과 또렷함이 실린다고 읽습니다. 나쁘다는 뜻이 아니라 인상이 강하게 남는 쪽입니다.":"살려주는 흐름과 견제하는 흐름이 섞여, 부드러움과 또렷함이 함께 있는 이름으로 읽습니다."}`,
+      `<b>획수와 소리의 인상.</b> 자모 획수 합은 ${nf.totalStrokes}획이고 끝자리 ${nf.lastDigit} 기준 수리오행은 ${ELEMENTS[nf.strokeElement]}(${NAME_ELEMENT_TEXT[nf.strokeElement].trait})입니다. 받침 있는 글자가 ${nf.withBatchim}자라 ${nf.withBatchim>=2?"소리가 단단하게 맺히는 인상이 강합니다.":nf.withBatchim===1?"부드럽게 흐르다 한 번 맺히는 리듬입니다.":"받침이 없어 소리가 가볍게 흘러가는 인상이 강합니다."} 밝은 양성모음(ㅏㅑㅗㅛ)이 ${nf.brightVowels}자 들어 있어 ${nf.brightVowels>=2?"발음이 환하게 열리는 편입니다.":"차분하게 가라앉는 발음의 편입니다."}`,
+      nf.sajuLink?`<b>사주와의 연결.</b> ${nf.sajuLink.text} ${nf.sajuLink.overlapsStrong?`반대로 사주에서 많은 ${ELEMENTS[nf.sajuLink.strong]} 기운도 이름에 들어 있어, 그 강점은 이름을 불릴 때마다 더 또렷해지는 모양새입니다.`:""} 다만 이는 두 지도를 겹쳐 보는 재미 요소일 뿐, 이름이 사주를 바꾸거나 운명을 정하지는 않습니다.`:"",
+      `<b>마무리.</b> ${nf.missing.length?`이름 발음오행에 없는 기운은 ${nf.missing.map(i=>ELEMENTS[i]).join("·")}입니다. 없다고 나쁜 것이 아니라, 그 영역은 이름보다 생활과 선택으로 채우는 몫이 크다는 뜻으로 가볍게 보세요.`:"다섯 오행이 이름 안에 고루 들어 있어, 상황에 따라 결을 바꿔 쓰기 좋은 구성으로 읽습니다."} 이름을 바꿀지 말지 같은 결정은 이 풀이로 정하지 마세요. 오래 불려온 이름에는 그 자체로 쌓인 인연과 기억이 있습니다.`
+    ])+`<h4>글자별 보기</h4><div class="name-table-wrap"><table class="name-table"><thead><tr><th>글자</th><th>초성</th><th>발음오행</th><th>획수</th><th>받침</th></tr></thead><tbody>${rows}</tbody></table></div><h4>이름의 오행 분포</h4>${bars}<p class="muted small">이름은 서버로 보내지 않고 이 브라우저 안에서만 처리했습니다. 성명학 간이 풀이로, 재미로만 봐주세요.</p>`};
+}
+
 function buildResultItems(saju,birth,gender,fortune,keyword,counts,meta){
   const d=deepFortune(saju,birth,gender);
   const pf=periodFortune(saju);
@@ -542,7 +642,7 @@ function buildResultItems(saju,birth,gender,fortune,keyword,counts,meta){
   const topGroup=topGroups[0], secondGroup=topGroups[1];
   const detailText=Object.entries(d.detail).sort((a,b)=>b[1]-a[1]).map(([g,c])=>`${g} ${c}`).join(" · ");
   const fieldByKey={}; d.fields.forEach(f=>{fieldByKey[f.key]=f;});
-  const bars=ELEMENTS.map((e,i)=>`<div class="bar-row"><span>${e}(${ELEMENT_HANJA[i]})</span><span class="bar"><i style="width:${counts[i]/Math.max(...counts,1)*100}%"></i></span><span>${counts[i]}</span></div>`).join("");
+  const bars=ELEMENTS.map((e,i)=>`<div class="bar-row"><span>${elementImg(i,"element-icon small")} ${e}(${ELEMENT_HANJA[i]})</span><span class="bar"><i style="width:${counts[i]/Math.max(...counts,1)*100}%"></i></span><span>${counts[i]}</span></div>`).join("");
   const pillarsHtml=`<div class="pillars">${pillarCard("연주",saju.year,saju.day.stem)}${pillarCard("월주",saju.month,saju.day.stem)}${pillarCard("일주",saju.day,saju.day.stem)}${pillarCard("시주",saju.time,saju.day.stem)}</div>`;
   const monthGod=tenGod(saju.day.stem,saju.month.stem);
   const yearGod=tenGod(saju.day.stem,saju.year.stem);
@@ -556,7 +656,7 @@ function buildResultItems(saju,birth,gender,fortune,keyword,counts,meta){
   const currentDaeun=(d.daeunDetail&&ageNow!==null)?d.daeunDetail.list.find(x=>ageNow>=x.age&&ageNow<=x.endAge):null;
   const items=[];
 
-  items.push({id:"pillars",icon:"🧭",title:"내 사주팔자·오행",score:ANIMALS[saju.year.branch]+"띠",
+  items.push({id:"pillars",icon:"🧭",img:"icon-pillars.svg",title:"내 사주팔자·오행",score:ANIMALS[saju.year.branch]+"띠",
     summary:`<p class="toc-lead">${esc(keyword)}</p>${pillarsHtml}<p>${esc(meta.dateVal)}${esc(meta.solarNote)}${meta.unknown?" (태어난 시간 모름이라 시주는 제외했습니다)":" "+esc(meta.timeVal)} 기준입니다. 일간은 <b>${STEMS[saju.day.stem]}${ELEMENTS[dayEl]}</b>이고, ${bal.text}</p>`,
     deep:pillarsHtml+paras([
       `<b>네 기둥을 읽는 법.</b> 연주 ${saju.year.name}은 타고난 환경과 어린 시절의 배경, 월주 ${saju.month.name}은 사회생활과 일하는 방식, 일주 ${saju.day.name}은 나 자신과 배우자궁, ${saju.time?`시주 ${saju.time.name}은 말년의 흐름과 자녀·결과물을 보는 자리로 해석합니다.`:"시주는 태어난 시간을 몰라 제외했습니다. 시간을 알면 말년 흐름과 결과물 해석이 더해집니다."} 네 기둥 중에서도 일간 ${STEMS[saju.day.stem]}${ELEMENTS[dayEl]}이 모든 십신 해석의 기준점입니다.`,
@@ -569,7 +669,7 @@ function buildResultItems(saju,birth,gender,fortune,keyword,counts,meta){
   const bestCat=[...fortune.cats].sort((a,b)=>b.score-a.score)[0];
   const lowCat=[...fortune.cats].sort((a,b)=>a.score-b.score)[0];
   const action=GOD_ACTION[fortune.god]||{do:"",avoid:""};
-  items.push({id:"today",icon:"☀️",title:"오늘의 운세",score:fortune.total+"점",
+  items.push({id:"today",icon:"☀️",img:"icon-today.svg",title:"오늘의 운세",score:fortune.total+"점",
     summary:`<p class="toc-lead">오늘 ${fortune.total}점 · 가장 좋은 분야 ${bestCat.label} ${bestCat.score}점</p><p><b>해볼 일</b> ${action.do}</p><p class="muted"><b>피할 일</b> ${action.avoid}</p><p class="muted small">행운의 숫자 ${fortune.luckyNumber} · ${fortune.luckyColor} · ${fortune.luckyDir}</p>`,
     deep:paras([
       `<b>오늘의 큰 흐름.</b> 오늘 일진은 ${fortune.todayPillar.name}(${fortune.todayPillar.hanja})일이고, 내 일간 ${STEMS[saju.day.stem]}${ELEMENTS[dayEl]} 기준 십신은 <b>${fortune.god}</b>(${GOD_INFO[fortune.god].theme})입니다. ${GOD_INFO[fortune.god].summary} 오늘 총점은 ${fortune.total}점으로, ${fortune.total>=80?"흐름이 비교적 순탄해 미뤄둔 일을 추진하기 좋은 날":fortune.total>=65?"큰 기복 없이 내 페이스를 지키면 무난한 날":"무리한 확장보다 점검과 휴식에 무게를 두는 편이 나은 날"}로 봅니다.`,
@@ -578,7 +678,7 @@ function buildResultItems(saju,birth,gender,fortune,keyword,counts,meta){
       `<b>행운 요소 활용법.</b> 행운의 숫자 ${fortune.luckyNumber}, 색상 ${fortune.luckyColor}, 방향 ${fortune.luckyDir}는 오늘 일진과 내 일간의 관계에서 뽑은 가벼운 참고 요소입니다. 중요한 결정을 여기에 맡기기보다, 옷차림이나 산책 방향처럼 작은 선택에 재미로 얹는 정도가 적당합니다.`
     ])+`<div class="grid">${fortune.cats.map(c=>`<article class="mini"><h3>${c.label}</h3><div class="score">${c.score}점</div><p>${c.text}</p></article>`).join("")}</div><p class="lucky"><span>행운의 숫자 ${fortune.luckyNumber}</span><span>행운의 색상 ${fortune.luckyColor}</span><span>행운의 방향 ${fortune.luckyDir}</span></p>`});
 
-  items.push({id:"personality",icon:"🌿",title:"성격·기질",score:GROUP_INFO[topGroup].trait,
+  items.push({id:"personality",icon:"🌿",img:"icon-personality.svg",title:"성격·기질",score:GROUP_INFO[topGroup].trait,
     summary:`<p class="toc-lead">${STEMS[saju.day.stem]}${ELEMENTS[dayEl]} 일간 · ${ELEMENT_TRAIT[dayEl]}</p><p>${STEM_DESC[saju.day.stem]} 가장 강한 십신 무리는 ${GROUP_INFO[topGroup].label}라 ${GROUP_INFO[topGroup].trait}이 두드러집니다.</p>`,
     deep:paras([
       `<b>타고난 기본값 — 일간 ${STEMS[saju.day.stem]}${ELEMENTS[dayEl]}.</b> ${STEM_DESC[saju.day.stem]} 일간은 사주에서 '나'를 뜻하므로, 이 성향은 의식하지 않아도 반복되는 선택 패턴으로 나타나기 쉽습니다. 강점으로 쓰면 ${ELEMENT_TRAIT[dayEl]}의 방향으로 일이 풀리고, 과해지면 같은 특성이 단점으로 뒤집힐 수 있어 스스로의 기본값을 아는 것만으로 조절이 쉬워집니다.`,
@@ -589,7 +689,7 @@ function buildResultItems(saju,birth,gender,fortune,keyword,counts,meta){
     ])});
 
   const dh=d.love.dohwa;
-  items.push({id:"love",icon:"💗",title:"연애운",score:fieldByKey.love.score+"점",
+  items.push({id:"love",icon:"💗",img:"icon-love.svg",title:"연애운",score:fieldByKey.love.score+"점",
     summary:`<p class="toc-lead">올해 연애운 ${fieldByKey.love.score}점 · 재회운 ${d.love.reunion.score}점</p><p>${dh.has?`도화가 ${dh.where.join("·")}에 있어 이성에게 눈에 띄기 쉬운 편입니다.`:"도화가 드러나 있지 않아 함께 시간을 보내며 정이 쌓이는 인연이 잘 맞습니다."} 배우자궁 십신은 ${d.love.spouseGod}입니다.</p>`,
     deep:paras([
       `<b>매력의 결 — 도화.</b> ${dh.has?`사주의 ${dh.where.join("·")}에 도화(${dh.targets.map(b=>BRANCHES[b]).join("·")})가 있어, 처음 만난 자리에서도 인상이 남고 이성에게 눈에 띄기 쉬운 편입니다. 도화가 강할수록 인연의 문은 넓어지지만, 그만큼 관계의 경계와 약속을 분명히 할 때 좋은 인연이 오래 갑니다. 가벼운 만남에 에너지가 새지 않도록, 마음이 가는 사람에게 집중하는 선택이 중요합니다.`:`사주 안에 도화가 드러나 있지 않습니다. 이는 연애운이 약하다는 뜻이 아니라, 화려한 첫인상보다 함께 시간을 보내며 신뢰가 쌓이는 인연이 잘 맞는다는 뜻으로 봅니다. 모임·취미·일처럼 반복해서 얼굴을 보는 자리에서 인연이 싹트기 쉬우니, 생활 반경을 꾸준히 넓히는 것이 방법입니다.`}`,
@@ -601,7 +701,7 @@ function buildResultItems(saju,birth,gender,fortune,keyword,counts,meta){
       `<b>실천 조언.</b> ${fieldByKey.love.tips.join(" ")} 인연의 시기는 문이 열리는 때를 알려줄 뿐, 그 문으로 들어갈지는 결국 두 사람의 선택과 태도가 정합니다.`
     ])});
 
-  items.push({id:"money",icon:"💰",title:"재물운",score:fieldByKey.money.score+"점",
+  items.push({id:"money",icon:"💰",img:"icon-money.svg",title:"재물운",score:fieldByKey.money.score+"점",
     summary:`<p class="toc-lead">올해 재물운 ${fieldByKey.money.score}점</p><p>재성 ${d.money.counts.재성}개 · 식상 ${d.money.counts.식상}개 · 비겁 ${d.money.counts.비겁}개입니다. ${d.money.counts.재성>=2?"돈의 흐름을 읽는 감각이 좋은 편입니다.":d.money.counts.재성===1?"한 가지 수입원을 깊게 파는 전략이 맞습니다.":"수입보다 지출 구조를 먼저 잡는 것이 재물을 키우는 길입니다."}</p>`,
     deep:paras([
       `<b>돈이 들어오는 통로 — 재성과 식상.</b> ${d.money.text} 명리에서는 재성을 돈 자체, 식상을 돈을 만들어내는 재능과 생산 활동으로 봅니다. 두 기운의 조합이 '어떻게 벌고 어떻게 지키는가'의 기본 설계를 보여줍니다.`,
@@ -611,7 +711,7 @@ function buildResultItems(saju,birth,gender,fortune,keyword,counts,meta){
       `<b>실천 조언.</b> ${fieldByKey.money.tips.join(" ")} 아래 돈 흐름이 활발해지는 해에는 수입 기회를 넓히되, 그해 번 돈의 일부를 먼저 떼어 안전 자산으로 옮겨두면 흐름이 꺾이는 해에도 흔들리지 않습니다. 재물 풀이는 흐름을 읽는 참고용이며, 투자·대출 결정은 실제 재무 상태와 전문가 조언을 근거로 하세요.`
     ])+`<h4>돈 흐름이 활발해지는 해 (앞으로 6년)</h4>${timingList(d.money.timing,"앞으로 6년 안에 재성 기운이 강하게 들어오는 해는 잡히지 않습니다. 지출 구조를 다듬고 수입원을 하나씩 늘리는 준비 기간으로 쓰세요.")}`});
 
-  items.push({id:"work",icon:"💼",title:"직업운",score:fieldByKey.work.score+"점",
+  items.push({id:"work",icon:"💼",img:"icon-work.svg",title:"직업운",score:fieldByKey.work.score+"점",
     summary:`<p class="toc-lead">올해 직업운 ${fieldByKey.work.score}점</p><p>가장 강한 무리는 ${GROUP_INFO[topGroup].label}로 ${GROUP_INFO[topGroup].trait}이 무기입니다. 잘 맞는 방향은 ${d.work.jobs}입니다.</p>`,
     deep:paras([
       `<b>무기가 되는 기운 — ${GROUP_INFO[topGroup].label}.</b> ${d.work.text}`,
@@ -621,7 +721,7 @@ function buildResultItems(saju,birth,gender,fortune,keyword,counts,meta){
       `<b>실천 조언.</b> ${fieldByKey.work.tips.join(" ")} 아래 시기가 좋은 해에는 이직·승진·자격 도전을 배치하고, 그렇지 않은 해에는 실력과 포트폴리오를 쌓는 준비기로 쓰는 식으로 커리어의 속도를 조절해보세요.`
     ])+`<h4>커리어 기회가 커지는 해 (앞으로 6년)</h4>${timingList(workTiming,"앞으로 6년 안에 관성·인성 기운이 강하게 들어오는 해는 잡히지 않습니다. 실력과 기록을 쌓아두면 기회가 왔을 때 바로 잡을 수 있습니다.")}`});
 
-  items.push({id:"health",icon:"🩺",title:"건강운",score:fieldByKey.health.score+"점",
+  items.push({id:"health",icon:"🩺",img:"icon-health.svg",title:"건강운",score:fieldByKey.health.score+"점",
     summary:`<p class="toc-lead">올해 건강운 ${fieldByKey.health.score}점</p><p>오행 중 ${ELEMENTS[bal.weakIdx]} 기운이 상대적으로 적고 ${ELEMENTS[bal.strongIdx]} 기운이 많습니다. 수면과 식사 시간을 일정하게 지키는 것이 기본입니다.</p>`,
     deep:paras([
       `<b>오행 균형으로 보는 컨디션의 결.</b> ${bal.text} 전통 명리에서는 오행의 치우침을 몸과 마음의 경향으로 읽어왔습니다. 많은 기운 쪽은 과해지기 쉬운 부분, 적은 기운 쪽은 의식해서 챙길 부분을 알려주는 지도 정도로 받아들이면 적당합니다.`,
@@ -631,7 +731,7 @@ function buildResultItems(saju,birth,gender,fortune,keyword,counts,meta){
       `<b>꼭 기억할 점.</b> 건강 풀이는 생활 습관을 돌아보는 참고용 콘텐츠이며 질병을 진단하거나 예측하지 않습니다. 몸에 이상이 느껴지면 운세 해석보다 병원 진료를 먼저 받고, 정기 검진 일정을 챙기는 것이 가장 확실한 건강운 관리입니다.`
     ])});
 
-  items.push({id:"newyear",icon:"🎍",title:"신년운세",score:d.effYear+"년 "+d.saeun.name,
+  items.push({id:"newyear",icon:"🎍",img:"icon-newyear.svg",title:"신년운세",score:d.effYear+"년 "+d.saeun.name,
     summary:`<p class="toc-lead">${d.effYear}년 ${d.saeun.name}(${d.saeun.hanja})년 · 십신 ${d.saeunGod}</p><p>${d.saeunInfo.summary} 가장 흐름이 좋은 달은 ${d.bestMonth.term}월운(${d.bestMonth.score}점), 여유를 둘 달은 ${d.lowMonth.term}월운(${d.lowMonth.score}점)입니다.</p>`,
     deep:paras([
       `<b>올해의 큰 기운 — 세운 ${d.saeun.name}(${d.saeun.hanja}).</b> 내 일간 기준 천간 십신은 <b>${d.saeunGod}</b>(${d.saeunInfo.theme}), 지지 속 기운은 ${d.saeunBranchGod}입니다. ${d.saeunInfo.summary} ${d.saeunInfo.good} 다만 ${d.saeunInfo.caution} 연운은 입춘을 기준으로 바뀌므로 1월부터 입춘 전까지는 전해 세운으로 풀이합니다.`,
@@ -640,7 +740,7 @@ function buildResultItems(saju,birth,gender,fortune,keyword,counts,meta){
       `<b>올해를 쓰는 법.</b> 세운은 1년짜리 날씨와 같아서, 타고난 사주와 대운이라는 지형 위에서 체감을 바꿉니다. 좋은 달에 추진하고 여유 둘 달에 정비하는 식으로 일정의 강약을 조절하면 같은 운도 더 잘 쓸 수 있습니다. 연말에는 올해 세운 ${d.saeunGod}의 주제인 ${d.saeunInfo.theme}에서 무엇을 얻었는지 한 번 정리해두면 다음 해 계획이 또렷해집니다.`
     ])});
 
-  items.push({id:"monthly",icon:"🗓️",title:"올해 월별 흐름",score:"12개월",
+  items.push({id:"monthly",icon:"🗓️",img:"icon-monthly.svg",title:"올해 월별 흐름",score:"12개월",
     summary:`<p class="toc-lead">가장 좋은 달 ${d.bestMonth.term}월운 ${d.bestMonth.score}점 · 여유 둘 달 ${d.lowMonth.term}월운 ${d.lowMonth.score}점</p><p>월운은 달력의 1일이 아니라 절기(입춘·경칩 등)를 기준으로 바뀝니다. 심화풀이를 누르면 12개월 각각의 흐름을 볼 수 있습니다.</p>`,
     deep:paras([
       `<b>월별 흐름을 읽는 법.</b> 사주의 달은 절기를 기준으로 나뉩니다. 입춘부터 경칩 전까지가 인월, 경칩부터 청명 전까지가 묘월인 식이라, 달력의 월과 며칠씩 어긋납니다. 아래 카드는 ${d.effYear}년 세운 아래 12개 월운을 내 일간 기준 십신과 일지와의 관계로 점수화한 것입니다. 점수가 높은 달에는 중요한 일정을, 낮은 달에는 점검과 휴식을 배치하는 식으로 쓰면 됩니다.`,
@@ -650,7 +750,7 @@ function buildResultItems(saju,birth,gender,fortune,keyword,counts,meta){
     ])});
 
   if(d.daeunDetail){
-    items.push({id:"daeun",icon:"🌊",title:"대운 해석",score:d.daeunDetail.startAge+"세부터",
+    items.push({id:"daeun",icon:"🌊",img:"icon-daeun.svg",title:"대운 해석",score:d.daeunDetail.startAge+"세부터",
       summary:`<p class="toc-lead">${d.daeunDetail.forward?"순행":"역행"} 대운 · ${d.daeunDetail.startAge}세부터 10년마다 교체</p><p>${currentDaeun?`지금은 약 ${ageNow}세로 <b>${currentDaeun.age}~${currentDaeun.endAge}세 ${currentDaeun.pillar.name} 대운</b>(${currentDaeun.god} · ${currentDaeun.theme}) 구간입니다.`:"연령 구간별 대운 흐름을 심화풀이에서 확인할 수 있습니다."}</p>`,
       deep:paras([
         `<b>대운이란.</b> 대운은 태어난 달의 기둥(월주)에서 출발해 10년마다 바뀌는 큰 흐름으로, 인생의 계절에 비유합니다. 타고난 사주가 지형이라면 대운은 그 위를 지나는 기후라, 같은 사람도 대운에 따라 잘 풀리는 영역이 달라집니다. 내 대운은 ${d.daeunDetail.forward?"순행":"역행"}으로 ${d.daeunDetail.startAge}세부터 시작해 10년 단위로 이어집니다. 대운수는 절입까지의 거리를 3으로 나눠 구하므로, 실제 체감 전환은 생일 무렵부터 서서히 온다고 봅니다.`,
@@ -659,7 +759,7 @@ function buildResultItems(saju,birth,gender,fortune,keyword,counts,meta){
         `<b>대운을 쓰는 법.</b> 대운 점수가 높은 구간에는 판을 넓히는 결정(이직·창업·이사·결혼)을, 낮은 구간에는 실력과 자산을 다지는 결정을 배치하는 것이 전통적인 활용법입니다. 다만 대운은 경향의 지도일 뿐 운명을 고정하지 않습니다. 같은 대운에서도 준비한 사람과 그렇지 않은 사람의 결과는 크게 달라집니다.`
       ])});
   }else{
-    items.push({id:"daeun",icon:"🌊",title:"대운 해석",score:"성별 선택 필요",
+    items.push({id:"daeun",icon:"🌊",img:"icon-daeun.svg",title:"대운 해석",score:"성별 선택 필요",
       summary:`<p class="toc-lead">성별을 선택하면 대운까지 계산해드립니다.</p><p>대운 방향(순행·역행)이 성별과 연간의 음양으로 정해지기 때문입니다. 위 입력에서 성별을 고르고 다시 사주를 보세요.</p>`,
       deep:paras([
         `<b>대운이란.</b> 대운은 태어난 달의 기둥(월주)에서 출발해 10년마다 바뀌는 큰 흐름으로, 인생의 계절에 비유합니다. 타고난 사주가 지형이라면 대운은 그 위를 지나는 기후라, 같은 사람도 대운에 따라 잘 풀리는 영역이 달라집니다.`,
@@ -668,7 +768,9 @@ function buildResultItems(saju,birth,gender,fortune,keyword,counts,meta){
       ])+`<p><a class="btn primary" href="#sajuCard">성별 선택하러 가기</a></p>`});
   }
 
-  items.push({id:"compat",icon:"💞",title:"궁합",score:"두 사람 입력",
+  items.push(nameItemHtml(nameFortune(meta&&meta.name,counts)));
+
+  items.push({id:"compat",icon:"💞",img:"icon-compat.svg",title:"궁합",score:"두 사람 입력",
     summary:`<p class="toc-lead">내 일주는 ${saju.day.name}, 배우자궁 십신은 ${d.love.spouseGod}입니다.</p><p>아래 궁합 보기에서 두 사람의 생년월일을 넣으면 점수와 관계를 바로 계산해드립니다.</p><p><a class="btn" href="#compatCard">궁합 보러 가기</a></p>`,
     deep:paras([
       `<b>궁합을 읽는 기준.</b> 이 사이트의 궁합은 두 사람의 일간 오행 관계(상생·상극·같음), 배우자궁인 일지끼리의 합·충, 그리고 띠(연지) 관계를 함께 봅니다. 일간은 가치관과 기질의 결, 일지는 함께 살 때의 생활 리듬, 띠는 집안과 배경의 분위기를 보여주는 자리로 해석합니다.`,
@@ -681,7 +783,7 @@ function buildResultItems(saju,birth,gender,fortune,keyword,counts,meta){
 }
 function tocItemHtml(item){
   return `<article class="toc-item" data-toc="${item.id}">
-  <div class="toc-head"><h3><span>${item.icon} ${item.title}</span><span class="toc-score">${esc(item.score)}</span></h3>
+  <div class="toc-head"><h3><span class="toc-title">${item.img?`<img class="toc-icon" src="assets/img/${item.img}" alt="" loading="lazy" decoding="async">`:item.icon} ${item.title}</span><span class="toc-score">${esc(item.score)}</span></h3>
   <div class="toc-controls" role="group" aria-label="${item.title} 보기 방식 선택">
   <button type="button" class="toc-btn" data-mode="summary" aria-expanded="false" aria-controls="toc-panel-${item.id}">요약</button>
   <button type="button" class="toc-btn" data-mode="deep" aria-expanded="false" aria-controls="toc-panel-${item.id}">심화풀이</button>
@@ -719,24 +821,27 @@ function renderSaju(){
   const timeVal=$("birthTime").value||"12:00";
   const hour=unknown?null:Number(timeVal.split(":")[0]);
   const gender=$("gender")?$("gender").value:"";
+  const nameVal=$("personName")?$("personName").value.trim():"";
   const saju=calcSaju(y,m,d,hour);
   const counts=elementCounts(saju);
   const strong=ELEMENTS[counts.indexOf(Math.max(...counts))];
   const fortune=fortuneFor(saju,todayStr());
   const keyword=`${STEMS[saju.day.stem]}${ELEMENTS[stemElement(saju.day.stem)]} 일간(${ELEMENT_TRAIT[stemElement(saju.day.stem)]}) · ${strong} 기운이 강한 사주`;
-  lastResult={saju,fortune,keyword,dateVal,unknown,cal,leap,gender,time:timeVal};
-  const items=buildResultItems(saju,{y,m,d,hour},gender,fortune,keyword,counts,{dateVal,solarNote,unknown,timeVal});
+  lastResult={saju,fortune,keyword,dateVal,unknown,cal,leap,gender,time:timeVal,name:nameVal};
+  const items=buildResultItems(saju,{y,m,d,hour},gender,fortune,keyword,counts,{dateVal,solarNote,unknown,timeVal,name:nameVal});
   const itemById={}; items.forEach(it=>{itemById[it.id]=it;});
   const ch=characterFor(saju.day.stem);
   $("sajuResult").innerHTML=`
   <div class="result-head">
     <div class="char-card" style="--char-bg:${ch.color};--char-dark:${ch.dark}">
-      <div class="char-emoji" aria-hidden="true">${ch.emoji}</div>
+      <img class="char-img" src="${ch.img}" alt="${ch.name} 캐릭터 일러스트" width="120" height="120" decoding="async">
       <div><p class="char-name">내 사주 캐릭터 · ${ch.name}</p>
       <p class="char-title">${ch.title} 일간 — ${ch.trait}</p>
       <p class="char-desc"><b>강점</b> ${ch.strength}<br><b>조심할 점</b> ${ch.caution}</p></div>
     </div>
+    ${nameVal?`<p class="result-name">${esc(nameVal)}님의 사주</p>`:""}
     <p class="summary-key">${esc(keyword)}</p>
+    <p class="element-strip" aria-label="오행 상징">${ELEMENTS.map((e,i)=>elementImg(i,"element-icon")).join("")}</p>
     <p class="muted">${esc(dateVal)}${esc(solarNote)}${unknown?" (시간 모름)":" "+esc(timeVal)} · ${ANIMALS[saju.year.branch]}띠 · 오늘 운세 ${fortune.total}점</p>
     <p class="toc-hint">궁금한 제목에서 <b>요약</b>이나 <b>심화풀이</b>를 눌러보세요. 처음에는 전부 접혀 있고, 같은 버튼을 다시 누르면 접힙니다. 전부 무료입니다.</p>
   </div>
@@ -785,7 +890,7 @@ function renderSaju(){
   });
   $("saveBtn").addEventListener("click",()=>{
     try{
-      localStorage.setItem("sajuRadar.profile",JSON.stringify({date:dateVal,time:timeVal,unknown,cal,leap,gender}));
+      localStorage.setItem("sajuRadar.profile",JSON.stringify({date:dateVal,time:timeVal,unknown,cal,leap,gender,name:nameVal}));
       $("saveBtn").textContent="저장됐어요 (이 기기에만)";
       renderSavedBanner(false);
     }catch(e){$("saveBtn").textContent="저장 실패";}
@@ -823,7 +928,7 @@ function renderSavedBanner(auto){
   const box=$("savedProfile"); if(!box) return;
   let p=null; try{p=JSON.parse(localStorage.getItem("sajuRadar.profile")||"null");}catch(e){}
   if(!p||!p.date){box.innerHTML="";return;}
-  box.innerHTML=`<p class="saved-banner">이 기기에 저장된 사주가 있습니다 (${esc(p.date)}${p.cal==="lunar"?" 음력":""}). ${auto?"결과 목차에서 오늘의 운세 요약을 눌러보세요.":""} <button class="btn small-btn" type="button" id="clearSaved">저장 삭제</button></p>`;
+  box.innerHTML=`<p class="saved-banner">이 기기에 저장된 사주가 있습니다 (${p.name?esc(p.name)+" · ":""}${esc(p.date)}${p.cal==="lunar"?" 음력":""}). ${auto?"결과 목차에서 오늘의 운세 요약을 눌러보세요.":""} <button class="btn small-btn" type="button" id="clearSaved">저장 삭제</button></p>`;
   $("clearSaved").addEventListener("click",()=>{localStorage.removeItem("sajuRadar.profile");box.innerHTML="";});
 }
 function renderToday(){
@@ -842,7 +947,7 @@ function renderToday(){
     $("zodiacGrid").innerHTML=`<ol class="rank-list">${rank.rows.map(r=>`
       <li class="rank-row${r.rank<=3?" rank-top":""}">
         <span class="rank-num">${medals[r.rank-1]||r.rank+"위"}</span>
-        <span class="rank-animal"><b>${r.animal}띠</b> <span class="muted small">${r.branchName}(${BRANCH_HANJA[r.branch]}) · ${r.rel.label}</span><br><span class="rank-text">${r.text}</span></span>
+        <span class="rank-animal">${elementImg(BRANCH_ELEMENT[r.branch],"element-icon small")} <b>${r.animal}띠</b> <span class="muted small">${r.branchName}(${BRANCH_HANJA[r.branch]}) · ${r.rel.label}</span><br><span class="rank-text">${r.text}</span></span>
         <span class="rank-bar-wrap"><span class="rank-bar"><i style="width:${r.score}%"></i></span><b>${r.score}점</b></span>
       </li>`).join("")}</ol>
       <p class="muted small">오늘 일진 ${rank.todayPillar.name}(${rank.todayPillar.hanja})일 기준입니다. 내 띠 순위를 친구와 비교해보세요.</p>`;
@@ -907,11 +1012,11 @@ function initFun(){
   const prev=$("characterPreview");
   if(prev){
     prev.innerHTML=`<h3>일간 캐릭터 10종 미리보기</h3><p class="muted small">사주를 입력하면 내 일간 캐릭터가 결과 맨 위에 크게 나와요. 눌러서 어떤 타입인지 구경해보세요.</p>
-    <div class="char-grid">${CHARACTERS.map((c,i)=>`<button type="button" class="char-chip" data-char="${i}" style="--char-bg:${c.color};--char-dark:${c.dark}"><span class="char-chip-emoji">${c.emoji}</span><b>${c.name}</b><span>${c.title}</span></button>`).join("")}</div>
+    <div class="char-grid">${CHARACTERS.map((c,i)=>`<button type="button" class="char-chip" data-char="${i}" style="--char-bg:${c.color};--char-dark:${c.dark}"><img class="char-chip-img" src="assets/img/char-${i}.svg" alt="${c.name} 캐릭터 일러스트" width="84" height="84" loading="lazy" decoding="async"><b>${c.name}</b><span>${c.title}</span></button>`).join("")}</div>
     <div id="charDetail" aria-live="polite"></div>`;
     prev.querySelectorAll("[data-char]").forEach(btn=>btn.addEventListener("click",()=>{
       const c=CHARACTERS[Number(btn.dataset.char)];
-      $("charDetail").innerHTML=`<div class="char-card" style="--char-bg:${c.color};--char-dark:${c.dark}"><div class="char-emoji">${c.emoji}</div><div><p class="char-name">${c.name}</p><p class="char-title">${c.title} 일간 — ${c.trait}</p><p class="char-desc"><b>강점</b> ${c.strength}<br><b>조심할 점</b> ${c.caution}</p></div></div>`;
+      $("charDetail").innerHTML=`<div class="char-card" style="--char-bg:${c.color};--char-dark:${c.dark}"><img class="char-img" src="assets/img/char-${CHARACTERS.indexOf(c)}.svg" alt="${c.name} 캐릭터 일러스트" width="120" height="120" loading="lazy" decoding="async"><div><p class="char-name">${c.name}</p><p class="char-title">${c.title} 일간 — ${c.trait}</p><p class="char-desc"><b>강점</b> ${c.strength}<br><b>조심할 점</b> ${c.caution}</p></div></div>`;
     }));
   }
 }
@@ -937,6 +1042,7 @@ function init(){
     if(timeBox&&savedProfile.time) timeBox.value=savedProfile.time;
     if(unkBox){unkBox.checked=!!savedProfile.unknown;if(timeBox)timeBox.disabled=unkBox.checked;}
     if($("gender")) $("gender").value=savedProfile.gender||"";
+    if($("personName")) $("personName").value=savedProfile.name||"";
     renderSavedBanner(true);
     renderSaju();
   }
@@ -953,5 +1059,5 @@ function init(){
 }
 if(typeof document!=="undefined") document.addEventListener("DOMContentLoaded",init);
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={lunarToSolar,GOD_ACTION,calcSaju,tenGod,elementCounts,fortuneFor,compatibility,searchDream,DREAMS,sunLongitude,dayIndex,daeun,periodFortune,solarTermDistanceDays,deepFortune,tenGodCounts,dohwaInfo,monthPillarsOf,yearPillarOf,buildResultItems,tocItemHtml,CHARACTERS,characterFor,luckyCardFor,yearKeywordFor,zodiacRanking,LUCKY_CARDS,YEAR_KEYWORDS};
+  module.exports={lunarToSolar,GOD_ACTION,calcSaju,tenGod,elementCounts,fortuneFor,compatibility,searchDream,DREAMS,sunLongitude,dayIndex,daeun,periodFortune,solarTermDistanceDays,deepFortune,tenGodCounts,dohwaInfo,monthPillarsOf,yearPillarOf,buildResultItems,tocItemHtml,CHARACTERS,characterFor,luckyCardFor,yearKeywordFor,zodiacRanking,LUCKY_CARDS,YEAR_KEYWORDS,nameFortune,decomposeHangul,nameItemHtml};
 }
