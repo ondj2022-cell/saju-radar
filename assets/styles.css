@@ -84,3 +84,48 @@ input:disabled,select:disabled{opacity:.45}
   .toc-panel{padding:4px 14px 16px}
   .result-head{padding:16px 14px}
 }
+
+/* 재미 요소: 카드 뽑기 · 캐릭터 · 띠별 순위 */
+.fun-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fun-box{border:1px solid var(--border);border-radius:16px;padding:16px;background:var(--bg)}
+.fun-box h3{margin:0 0 12px;font-size:19px}
+.flip-scene{perspective:900px;max-width:320px;margin:0 auto}
+.flip-card{position:relative;width:100%;aspect-ratio:3/4;max-height:380px;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.7,.3,1.2);cursor:pointer}
+.flip-card.flipped{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:22px;border:2px solid var(--accent)}
+.flip-front{background:linear-gradient(150deg,var(--accent),#312e81);color:#fff}
+.flip-front.year-front{background:linear-gradient(150deg,#b45309,#7c2d12)}
+.flip-front b{font-size:24px}
+.flip-emoji{font-size:64px;line-height:1}
+.flip-back{background:var(--card);color:var(--text);transform:rotateY(180deg)}
+.flip-grade{font-weight:800;color:var(--accent);background:var(--chip);border-radius:999px;padding:4px 14px}
+.flip-phrase{font-size:23px;line-height:1.4}
+.flip-keyword{font-size:52px;line-height:1.1;color:var(--accent)}
+.flip-lucky{font-weight:700;background:var(--chip);border-radius:999px;padding:6px 14px}
+.fun-box .action-row{justify-content:center}
+.char-card{display:flex;gap:16px;align-items:center;background:var(--char-bg,#efe8fd);border:2px solid var(--char-dark,#6d28d9);border-radius:16px;padding:16px;margin:0 0 14px;color:#241735}
+html[data-theme=dark] .char-card{color:#241735}
+.char-emoji{font-size:64px;line-height:1;flex:0 0 auto;background:rgba(255,255,255,.65);border-radius:50%;width:96px;height:96px;display:flex;align-items:center;justify-content:center}
+.char-name{font-size:21px;font-weight:800;margin:0}
+.char-title{font-weight:700;margin:2px 0}
+.char-desc{margin:4px 0 0;font-size:14px}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin:12px 0}
+.char-chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border-radius:14px;border:2px solid var(--char-dark);background:var(--char-bg);color:#241735;cursor:pointer;font-size:14px;min-height:104px}
+.char-chip-emoji{font-size:36px;line-height:1.1}
+.rank-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rank-row{display:grid;grid-template-columns:56px 1fr 150px;gap:12px;align-items:center;border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.rank-top{border-color:var(--accent);background:var(--chip)}
+.rank-num{font-size:22px;font-weight:800;text-align:center}
+.rank-text{font-size:14px;color:var(--muted)}
+.rank-bar-wrap{display:flex;align-items:center;gap:8px}
+.rank-bar{flex:1;height:10px;background:var(--border);border-radius:999px;overflow:hidden}
+.rank-bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+@media(max-width:640px){
+  .fun-grid{grid-template-columns:1fr}
+  .flip-scene{max-width:280px}
+  .char-card{flex-direction:column;text-align:center}
+  .rank-row{grid-template-columns:44px 1fr;gap:8px}
+  .rank-bar-wrap{grid-column:2}
+  .rank-num{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){.flip-card{transition:none}}
