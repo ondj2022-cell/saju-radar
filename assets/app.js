@@ -849,6 +849,7 @@ function renderSaju(){
   <p class="action-row"><button class="btn" type="button" id="shareBtn">결과 공유하기</button>
   <button class="btn" type="button" id="copyBtn">결과 복사</button>
   <button class="btn" type="button" id="imgBtn">결과 이미지 저장</button>
+  <button class="btn" type="button" id="imgShareBtn">결과 이미지 공유</button>
   <button class="btn" type="button" id="saveBtn">이 기기에 내 사주 저장</button></p>
   <p class="muted small">저장은 이 기기 브라우저 안에만 됩니다. 서버로 보내지 않으며, 다음에 들어오면 결과 목차를 바로 보여드립니다. 운세 풀이는 참고용 콘텐츠입니다.</p>`;
   document.querySelectorAll(".toc-item").forEach(el=>{
@@ -896,10 +897,24 @@ function renderSaju(){
     }catch(e){$("saveBtn").textContent="저장 실패";}
   });
   $("imgBtn").addEventListener("click",()=>downloadResultImage(saju,fortune,keyword));
+  $("imgShareBtn").addEventListener("click",async()=>{
+    const btn=$("imgShareBtn");
+    try{
+      const blob=await resultImageBlob(saju,fortune,keyword);
+      const file=new File([blob],"saju-radar-result.png",{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({title:"사주레이더",text:resultText,files:[file]});
+        btn.textContent="이미지 공유했어요";
+      }else{
+        downloadResultImage(saju,fortune,keyword);
+        btn.textContent="공유 미지원이라 이미지로 저장했어요";
+      }
+    }catch(e){ if(e&&e.name!=="AbortError") btn.textContent="이미지 공유 실패 — 저장을 써보세요"; }
+  });
   renderDeep(saju,{y,m,d,hour},gender);
 }
 
-function downloadResultImage(saju,fortune,keyword){
+function makeResultCanvas(saju,fortune,keyword){
   const c=document.createElement("canvas");c.width=1080;c.height=1080;
   const x=c.getContext("2d");
   x.fillStyle="#241735";x.fillRect(0,0,1080,1080);
@@ -921,8 +936,19 @@ function downloadResultImage(saju,fortune,keyword){
   x.fillStyle="#c9b8ee";x.font="400 34px sans-serif";
   x.fillText("전부 무료 · 가입 없이 바로",540,880);
   x.fillText(location.host+location.pathname,540,940);
+  return c;
+}
+function downloadResultImage(saju,fortune,keyword){
+  const c=makeResultCanvas(saju,fortune,keyword);
   const a=document.createElement("a");
   a.download="saju-radar-result.png";a.href=c.toDataURL("image/png");a.click();
+}
+function resultImageBlob(saju,fortune,keyword){
+  const c=makeResultCanvas(saju,fortune,keyword);
+  return new Promise((resolve,reject)=>{
+    if(c.toBlob) c.toBlob(b=>b?resolve(b):reject(new Error("blob")),"image/png");
+    else reject(new Error("toBlob unsupported"));
+  });
 }
 function renderSavedBanner(auto){
   const box=$("savedProfile"); if(!box) return;
@@ -940,6 +966,13 @@ function renderToday(){
     $("todayFortune").innerHTML=`<p>오늘 일진은 <b>${tp.name}(${tp.hanja})일</b>로, ${el}의 기운이 앞에 서는 날입니다.</p>
     <p class="muted">내 사주를 입력하면 일간 기준으로 오늘의 연애·재물·직업·건강 운세 점수와 행운의 숫자·색상·방향을 계산해드립니다. 매일 자정에 일진이 바뀌어 내용도 새로워집니다.</p>
     <p><a class="btn primary" href="#sajuCard">내 오늘 운세 보기</a></p>`;
+  }
+  if($("todayStrip")){
+    const rank0=zodiacRanking(t);
+    const el0=ELEMENTS[stemElement(tp.stem)];
+    $("todayStrip").innerHTML=`<p class="today-strip-line">오늘 <b>${t}</b> · 일진 <b>${tp.name}(${tp.hanja})일</b> · ${el0}의 기운이 앞에 서는 날</p>
+    <p class="today-strip-top">🏆 오늘 띠별 운세 TOP 3 — ${rank0.rows.slice(0,3).map(r=>`<b>${r.rank}위 ${r.animal}띠</b> ${r.score}점`).join(" · ")}</p>
+    <p class="muted small">내 사주를 입력하면 오늘 운세 점수와 행운의 숫자·색상·방향까지 무료로 계산해드립니다.</p>`;
   }
   if($("zodiacGrid")){
     const rank=zodiacRanking(t);
@@ -1031,6 +1064,15 @@ function init(){
   });
   renderToday();
   initFun();
+  const ssb=$("siteShareBtn");
+  if(ssb) ssb.addEventListener("click",async()=>{
+    const st=$("shareStatus");
+    const text="무료 사주팔자·오늘의 운세·띠별 순위·궁합·이름 풀이 — 사주레이더";
+    try{
+      if(navigator.share){await navigator.share({title:"사주레이더",text,url:location.href});if(st)st.textContent="공유했어요";}
+      else{await navigator.clipboard.writeText(text+" "+location.href);if(st)st.textContent="링크가 복사됐어요";}
+    }catch(e){if(st&&(!e||e.name!=="AbortError"))st.textContent="복사에 실패했어요. 주소창 링크를 복사해 주세요";}
+  });
   const calSel=$("calendar"), leapBox=$("leapMonth"), timeBox=$("birthTime"), unkBox=$("timeUnknown");
   if(calSel&&leapBox) calSel.addEventListener("change",()=>{leapBox.disabled=calSel.value!=="lunar";if(leapBox.disabled)leapBox.checked=false;});
   if(unkBox&&timeBox) unkBox.addEventListener("change",()=>{timeBox.disabled=unkBox.checked;});
@@ -1064,6 +1106,7 @@ if(typeof module!=="undefined"&&module.exports){
 
 /* 광고 슬롯: 설정값이 비어 있으면 박스 자체를 제거하고, 채워졌을 때만 실제 광고를 마운트합니다. */
 (function () {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
   var cfg = window.SITE_CONFIG || {};
   var slots = cfg.ADSENSE_SLOTS || {};
   var els = document.querySelectorAll('.adslot[data-ad-slot]');
