@@ -161,3 +161,7 @@ html[data-theme=dark] .hero-art{box-shadow:0 14px 34px rgba(0,0,0,.5)}
   .char-img{width:104px;height:104px}
   .toc-icon{width:36px;height:36px}
 }
+
+/* 광고 미설정 시 빈 박스 숨김 · 파트너스 고지 가독성 */
+.ad-slot[hidden],.adslot[hidden]{display:none!important}
+.partners-disclosure{font-size:15px;color:var(--text);font-weight:600;line-height:1.65}

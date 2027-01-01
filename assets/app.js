@@ -1061,3 +1061,33 @@ if(typeof document!=="undefined") document.addEventListener("DOMContentLoaded",i
 if(typeof module!=="undefined"&&module.exports){
   module.exports={lunarToSolar,GOD_ACTION,calcSaju,tenGod,elementCounts,fortuneFor,compatibility,searchDream,DREAMS,sunLongitude,dayIndex,daeun,periodFortune,solarTermDistanceDays,deepFortune,tenGodCounts,dohwaInfo,monthPillarsOf,yearPillarOf,buildResultItems,tocItemHtml,CHARACTERS,characterFor,luckyCardFor,yearKeywordFor,zodiacRanking,LUCKY_CARDS,YEAR_KEYWORDS,nameFortune,decomposeHangul,nameItemHtml};
 }
+
+/* 광고 슬롯: 설정값이 비어 있으면 박스 자체를 제거하고, 채워졌을 때만 실제 광고를 마운트합니다. */
+(function () {
+  var cfg = window.SITE_CONFIG || {};
+  var slots = cfg.ADSENSE_SLOTS || {};
+  var els = document.querySelectorAll('.adslot[data-ad-slot]');
+  Array.prototype.forEach.call(els, function (el) {
+    var slot = slots[el.getAttribute('data-ad-slot')];
+    if (!cfg.ADSENSE_CLIENT_ID || !slot) { el.remove(); return; }
+    if (!window.__radarAdsenseLoaded) {
+      window.__radarAdsenseLoaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(cfg.ADSENSE_CLIENT_ID);
+      s.crossOrigin = 'anonymous';
+      document.head.appendChild(s);
+    }
+    var ins = document.createElement('ins');
+    ins.className = 'adsbygoogle';
+    ins.style.display = 'block';
+    ins.setAttribute('data-ad-client', cfg.ADSENSE_CLIENT_ID);
+    ins.setAttribute('data-ad-slot', slot);
+    ins.setAttribute('data-ad-format', 'auto');
+    ins.setAttribute('data-full-width-responsive', 'true');
+    el.textContent = '';
+    el.appendChild(ins);
+    el.hidden = false;
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* noop */ }
+  });
+})();
