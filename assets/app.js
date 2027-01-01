@@ -506,6 +506,23 @@ function zodiacRanking(dateStr){
 /* ---------- UI ---------- */
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+/* 쿠팡 파트너스 추천 박스 (cp-partners-2027-01-01): 운세 결과 아래 표시, 효능 단정 문구 없음 */
+function cpBoxHtml(){
+  const cfg=(typeof window!=="undefined"&&window.SITE_CONFIG)||{};
+  const tag=cfg.COUPANG_LPTAG||"AF9746612";
+  const items=[
+    ["🍀","행운 소품","새해 분위기를 내는 작은 소품","행운 소품"],
+    ["📓","새해 다이어리","한 해 계획과 일정을 적어두기","2027 다이어리"],
+    ["🪴","풍수 인테리어 소품","집 안 분위기를 바꾸는 인테리어 소품","풍수 인테리어 소품"],
+    ["🎁","새해 선물","가족·지인에게 건네는 새해 선물","새해 선물"]
+  ];
+  const rows=items.map(([emoji,title,desc,q])=>{
+    const url="https://www.coupang.com/np/search?q="+encodeURIComponent(q)+"&lptag="+encodeURIComponent(tag);
+    return `<a class="cp-item" href="${url}" target="_blank" rel="noopener sponsored"><span class="cp-emoji" aria-hidden="true">${emoji}</span><span class="cp-main"><b>${title}</b><small>${desc}</small></span><span class="cp-go">쿠팡에서 보기 ↗</span></a>`;
+  }).join("");
+  return `<aside class="coupang cp-box cp-result" aria-label="광고 · 새해 분위기 소품 추천"><div class="cp-head"><span class="cp-badge">광고</span><h2>새해 분위기 소품·선물</h2></div><p>새해 다이어리, 분위기 소품, 선물처럼 새해에 챙기기 좋은 것들을 쿠팡에서 확인해보세요.</p><div class="cp-grid">${rows}</div><p class="partners-disclosure cp-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></aside>`;
+}
 function todayStr(){const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");}
 function pillarCard(label,p,dayStem){
   if(!p) return `<div class="pillar"><h3>${label}</h3><div class="hanja">?</div><div class="hangul">시간 모름</div><div class="ten">시주 제외</div></div>`;
@@ -846,6 +863,7 @@ function renderSaju(){
     <p class="toc-hint">궁금한 제목에서 <b>요약</b>이나 <b>심화풀이</b>를 눌러보세요. 처음에는 전부 접혀 있고, 같은 버튼을 다시 누르면 접힙니다. 전부 무료입니다.</p>
   </div>
   <div class="toc-list">${items.map(tocItemHtml).join("")}</div>
+  ${cpBoxHtml()}
   <p class="action-row"><button class="btn" type="button" id="shareBtn">결과 공유하기</button>
   <button class="btn" type="button" id="copyBtn">결과 복사</button>
   <button class="btn" type="button" id="imgBtn">결과 이미지 저장</button>
