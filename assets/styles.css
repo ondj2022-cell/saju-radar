@@ -165,3 +165,20 @@ html[data-theme=dark] .hero-art{box-shadow:0 14px 34px rgba(0,0,0,.5)}
 /* 광고 미설정 시 빈 박스 숨김 · 파트너스 고지 가독성 */
 .ad-slot[hidden],.adslot[hidden]{display:none!important}
 .partners-disclosure{font-size:15px;color:var(--text);font-weight:600;line-height:1.65}
+
+/* 오늘 한눈에·공유·모바일 보강 (2027-01-01) */
+.today-strip-card{border:2px solid var(--accent)}
+.today-strip-line{font-size:17px;margin:4px 0}
+.today-strip-top{font-size:16px;margin:6px 0}
+.today-strip-card .action-row .btn{text-align:center}
+img{max-width:100%}
+@media(max-width:640px){
+  .hero h1{font-size:30px}
+  .hero{padding-top:20px}
+  .card,.coupang{padding:16px}
+  .toc-head h3{flex-wrap:wrap}
+  .today-strip-card .action-row .btn{flex:1 1 100%}
+  .quicknav a,.tabbar a{min-height:40px;display:inline-flex;align-items:center}
+  .chip{min-height:40px}
+  summary{min-height:44px;display:flex;align-items:center}
+}
