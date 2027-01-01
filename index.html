@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#6d28d9">
 <title>사주레이더 | 무료 사주팔자·오늘의 운세·궁합</title><meta name="description" content="생년월일시만 넣으면 사주팔자, 오늘의 운세, 궁합, 이름 풀이, 신년운세·연애·재물·직업·대운 심화 풀이까지 전부 무료로 확인하세요. 입력값은 브라우저 안에서만 계산합니다.">
 <link rel="icon" href="favicon.svg"><link rel="manifest" href="manifest.json">
 <meta property="og:title" content="사주레이더 | 무료 사주팔자·오늘의 운세·궁합"><meta property="og:description" content="생년월일시만 넣으면 사주팔자, 오늘의 운세, 궁합, 신년운세·연애·재물·직업·대운 심화 풀이까지 전부 무료로 확인하세요. 입력값은 브라우저 안에서만 계산합니다.">
@@ -14,6 +14,9 @@
 <img class="hero-art" src="assets/img/hero.svg" alt="달과 별, 오행 구슬이 떠 있는 사주 밤하늘 일러스트" width="1200" height="440" decoding="async"></header>
 <nav class="quicknav" aria-label="빠른 이동"><a href="#sajuCard">내 사주</a><a href="#todayCard">오늘 운세</a><a href="#compatCard">궁합</a><a href="#dreamCard">꿈해몽</a><a href="#sajuCard">심화 풀이</a><a href="#funCard">🎴 재미 뽑기</a><a href="#zodiacCard">🏆 띠별 순위</a></nav>
 <main>
+<section class="card today-strip-card" id="todayStripCard" aria-live="polite"><h2 class="section-title">☀️ 오늘 한눈에</h2><div id="todayStrip"><p class="muted">오늘 일진과 띠별 순위를 계산 중…</p></div>
+<p class="action-row"><button class="btn" type="button" id="siteShareBtn">🔗 사주레이더 공유·링크 복사</button><a class="btn" href="#zodiacCard">띠별 순위 전체 보기</a><a class="btn" href="#funCard">🎴 행운 뽑기</a></p>
+<p class="muted small" id="shareStatus" role="status"></p></section>
 <section class="card" id="sajuCard"><h2 class="section-title"><img class="section-icon" src="assets/img/icon-pillars.svg" alt="" width="44" height="44" loading="lazy" decoding="async">내 사주팔자 무료로 보기</h2>
 <p class="muted">양력 또는 음력 생년월일시를 입력하세요. 연주·월주는 입춘과 절기(태양 황경)를 기준으로 계산합니다. 이름은 필수가 아니며, 넣으면 성명학 이름 풀이가 목차에 함께 열립니다. 가입·결제 없이 전부 무료입니다.</p>
 <div id="savedProfile"></div>
