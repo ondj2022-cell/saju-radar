@@ -182,3 +182,16 @@ img{max-width:100%}
   .chip{min-height:40px}
   summary{min-height:44px;display:flex;align-items:center}
 }
+
+/* 쿠팡 파트너스 추천 박스 (cp-partners-2027-01-01) */
+.cp-badge{display:inline-flex;align-items:center;background:var(--text);color:var(--card);font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.cp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cp-head h2{margin:0;font-size:22px}
+.cp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.cp-item{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--text);min-height:68px}
+.cp-item:hover{border-color:var(--accent)}
+.cp-emoji{font-size:26px;flex:none}.cp-main{flex:1;min-width:0}.cp-main b{display:block}
+.cp-main small{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+.cp-go{flex:none;color:var(--accent);font-weight:900;font-size:13px;white-space:nowrap}
+.cp-box .cp-disclosure{font-size:13.5px;color:var(--text);font-weight:600;line-height:1.55;border-top:1px solid var(--border);padding-top:10px;margin:14px 0 0}
+.cp-result{margin:16px 0}
+@media(max-width:640px){.cp-grid{grid-template-columns:1fr}.cp-go{font-size:12px}.cp-head h2{font-size:20px}}
